@@ -1,19 +1,22 @@
 /**
+ * js/app.js
  * 
- * 
- * Controlador principal de la UI utilizando ES6 Modules.
- * Coordina la capa de presentación y la capa de servicios (api.js).
+ * Controlador principal de la UI.
+ * Adaptado a la arquitectura de Árboles (BST y AVL).
+ * (Fase 2: Mejoras UX y Diagramas)
  */
 import { 
-    getShelf, 
-    agregarLibro, 
+    getCatalogo, 
+    agregarLibro,
+    editarLibro, 
     prestarLibro, 
     buscarLibro, 
     getUsers, 
-    agregarUsuario, 
-    vincularPrestamo, 
-    buscarLibroPrestado, 
-    devolverLibroAPrimeraRanuraDisponible 
+    agregarUsuario,
+    editarUsuario, 
+    buscarTransaccionPrestamo, 
+    devolverLibro,
+    obtenerTodosLosPrestamos
 } from './api.js';
 
 class LibraryApp {
@@ -21,32 +24,33 @@ class LibraryApp {
         // Elementos del DOM - General
         this.shelfContainer = document.getElementById('shelfContainer');
         this.usersContainer = document.getElementById('usersContainer');
+        this.loansTableBody = document.getElementById('loansTableBody');
+        this.diagramContainer = document.getElementById('diagramContainer');
         this.searchInput = document.getElementById('searchInput');
         
         // Elementos del DOM - Vistas
-        this.shelfView = document.getElementById('shelfView');
-        this.usersView = document.getElementById('usersView');
-        this.navShelfBtn = document.getElementById('navShelfBtn');
-        this.navUsersBtn = document.getElementById('navUsersBtn');
+        this.views = {
+            shelf: document.getElementById('shelfView'),
+            users: document.getElementById('usersView'),
+            loans: document.getElementById('loansView'),
+            diagram: document.getElementById('diagramView')
+        };
         
-        // Elementos del DOM - Formulario Préstamo
-        this.borrowUserSelect = document.getElementById('borrowUserSelect');
-        
-        // Elementos del DOM - Formulario Devolución
-        this.searchReturnBookBtn = document.getElementById('searchReturnBookBtn');
-        this.confirmReturnBtn = document.getElementById('confirmReturnBtn');
-        this.returnIdInput = document.getElementById('returnId');
-        this.returnBookDetails = document.getElementById('returnBookDetails');
-        this.returnConfirmTitle = document.getElementById('returnConfirmTitle');
-        this.returnConfirmAuthor = document.getElementById('returnConfirmAuthor');
-        this.returnConfirmUser = document.getElementById('returnConfirmUser');
+        this.navBtns = {
+            shelf: document.getElementById('navShelfBtn'),
+            users: document.getElementById('navUsersBtn'),
+            loans: document.getElementById('navLoansBtn'),
+            diagram: document.getElementById('navDiagramBtn')
+        };
         
         // Estado local de la UI
-        this.currentShelf = [];
+        this.currentCatalogo = [];
         this.currentUsers = [];
-        this.selectedSlot = null;
+        this.currentLoans = [];
+        
         this.selectedBookId = null;
-        this.foundReturnBookId = null;
+        this.selectedCategory = null;
+        this.foundReturnTrxId = null;
         this.currentView = 'shelf';
         
         this.init();
@@ -61,7 +65,11 @@ class LibraryApp {
     /** Carga todos los datos del backend */
     async loadData() {
         try {
-            await Promise.all([this.loadShelf(), this.loadUsers()]);
+            await Promise.all([
+                this.loadCatalogo(), 
+                this.loadUsers(),
+                this.loadLoans()
+            ]);
         } catch (error) {
             console.error("Error al inicializar los datos:", error);
         }
@@ -74,42 +82,48 @@ class LibraryApp {
         
         // Listeners de Formularios de los Modales
         document.getElementById('addForm').addEventListener('submit', (e) => this.handleAddSubmit(e));
+        document.getElementById('editBookForm').addEventListener('submit', (e) => this.handleEditBookSubmit(e));
         document.getElementById('borrowForm').addEventListener('submit', (e) => this.handleBorrowConfirm(e));
         document.getElementById('returnForm').addEventListener('submit', (e) => this.handleReturnSubmit(e));
         document.getElementById('addUserForm').addEventListener('submit', (e) => this.handleAddUserSubmit(e));
+        document.getElementById('editUserForm').addEventListener('submit', (e) => this.handleEditUserSubmit(e));
         
         // Listener botón buscar en devolución
-        this.searchReturnBookBtn.addEventListener('click', () => this.handleSearchReturnBook());
+        document.getElementById('searchReturnBookBtn').addEventListener('click', () => this.handleSearchReturnBook());
         
         // Exponer la instancia globalmente para los eventos 'onclick' en el HTML
         window.app = this;
     }
 
-    /** Alterna entre vistas (Estante vs Usuarios) */
-    switchView(view) {
-        this.currentView = view;
-        if (view === 'shelf') {
-            this.shelfView.classList.remove('hidden');
-            this.usersView.classList.add('hidden');
-            this.navShelfBtn.className = "px-4 py-2 text-sm font-semibold rounded-lg bg-white text-indigo-600 shadow-sm transition-all flex items-center gap-2";
-            this.navUsersBtn.className = "px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all flex items-center gap-2";
-            this.loadShelf();
-        } else {
-            this.shelfView.classList.add('hidden');
-            this.usersView.classList.remove('hidden');
-            this.navShelfBtn.className = "px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all flex items-center gap-2";
-            this.navUsersBtn.className = "px-4 py-2 text-sm font-semibold rounded-lg bg-white text-indigo-600 shadow-sm transition-all flex items-center gap-2";
-            this.loadUsers();
-        }
+    /** Alterna entre vistas */
+    switchView(viewId) {
+        this.currentView = viewId;
+        
+        // Ocultar todas las vistas
+        Object.values(this.views).forEach(v => v.classList.add('hidden'));
+        
+        // Reset estilos botones
+        Object.values(this.navBtns).forEach(b => {
+            b.className = "px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all flex items-center gap-2";
+        });
+        
+        // Mostrar vista activa y resaltar botón
+        this.views[viewId].classList.remove('hidden');
+        this.navBtns[viewId].className = "px-4 py-2 text-sm font-semibold rounded-lg bg-white text-indigo-600 shadow-sm transition-all flex items-center gap-2";
+        
+        // Recargar datos si es necesario
+        if (viewId === 'shelf') this.loadCatalogo();
+        else if (viewId === 'users') this.loadUsers();
+        else if (viewId === 'loans') this.loadLoans();
+        else if (viewId === 'diagram') this.renderDiagram('categorias');
     }
 
-    /** Carga la información del estante desde la API */
-    async loadShelf() {
+    /** Carga la información del catálogo */
+    async loadCatalogo() {
         try {
-            this.currentShelf = await getShelf();
-            this.renderShelf(this.currentShelf);
+            this.currentCatalogo = await getCatalogo();
+            this.renderCatalogo(this.currentCatalogo);
         } catch (error) {
-            this.showToast('Error al cargar el estante virtual.', 'error');
             console.error(error);
         }
     }
@@ -120,75 +134,150 @@ class LibraryApp {
             this.currentUsers = await getUsers();
             this.renderUsers(this.currentUsers);
         } catch (error) {
-            this.showToast('Error al cargar la lista de usuarios.', 'error');
+            console.error(error);
+        }
+    }
+
+    /** Carga la lista de préstamos activos */
+    async loadLoans() {
+        try {
+            this.currentLoans = await obtenerTodosLosPrestamos();
+            this.renderLoans(this.currentLoans);
+        } catch (error) {
             console.error(error);
         }
     }
 
     /**
-     * Renderiza las ranuras en la cuadrícula CSS.
-     * @param {Array} shelfData Arreglo con datos o null.
-     * @param {Array<number>|null} highlightIndices Índices a resaltar (para búsqueda).
+     * Renderiza las categorías y sus libros (Acordeón y Botones Extra)
      */
-    renderShelf(shelfData, highlightIndices = null) {
+    renderCatalogo(catalogo) {
         this.shelfContainer.innerHTML = '';
         
-        shelfData.forEach((book, index) => {
-            const isMatch = highlightIndices ? highlightIndices.includes(index) : true;
-            const hiddenClass = isMatch ? '' : 'hidden';
+        if (catalogo.length === 0) {
+            this.shelfContainer.innerHTML = `
+                <div class="col-span-full bg-white p-12 text-center rounded-2xl border border-slate-150 text-slate-400 font-medium">
+                    <i class="fas fa-books text-4xl mb-3 block text-slate-300"></i>
+                    El catálogo está vacío.
+                </div>
+            `;
+            return;
+        }
+
+        catalogo.forEach((categoria, catIdx) => {
+            const section = document.createElement('div');
+            section.className = "mb-4 bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden";
             
-            const slotEl = document.createElement('div');
+            // Header de Categoría (Acordeón)
+            const header = document.createElement('button');
+            header.className = "w-full px-6 py-4 flex justify-between items-center hover:bg-slate-50 transition-colors focus:outline-none";
+            header.onclick = () => {
+                const grid = section.querySelector('.category-grid');
+                const icon = header.querySelector('.chevron-icon');
+                grid.classList.toggle('hidden');
+                icon.classList.toggle('rotate-180');
+            };
             
-            if (book) {
-                // ESTADO: Tarjeta de Libro (Más prominente, sin textos técnicos destacados)
-                slotEl.className = `slot-card bg-white rounded-2xl shadow-md hover:shadow-xl border border-slate-100 overflow-hidden flex flex-col justify-between h-[230px] border-l-4 border-l-indigo-500 transition-all ${hiddenClass}`;
+            header.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <i class="fas fa-folder text-indigo-400 text-lg"></i> 
+                    <h3 class="text-lg font-bold text-slate-700">Categoría: ${categoria.nombreCategoria}</h3>
+                    <span class="text-xs bg-slate-100 text-slate-500 font-bold px-2 py-1 rounded-lg">${categoria.libros.length} títulos</span>
+                </div>
+                <i class="fas fa-chevron-down text-slate-400 chevron-icon transition-transform duration-300"></i>
+            `;
+            section.appendChild(header);
+
+            // Grid de libros
+            const gridWrapper = document.createElement('div');
+            gridWrapper.className = "category-grid px-6 pb-6 pt-2 border-t border-slate-100";
+            
+            const grid = document.createElement('div');
+            grid.className = "shelf-grid";
+
+            categoria.libros.forEach(book => {
+                const slotEl = document.createElement('div');
+                const isOutOfStock = book.stock === 0;
+                
+                const cardClasses = isOutOfStock 
+                    ? `slot-card bg-slate-50 opacity-80 rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col justify-between h-[230px] border-l-4 border-l-slate-300 transition-all relative`
+                    : `slot-card bg-white rounded-2xl shadow-md hover:shadow-xl border border-slate-100 overflow-hidden flex flex-col justify-between h-[230px] border-l-4 border-l-indigo-500 transition-all relative`;
+
+                slotEl.className = cardClasses;
+                
+                // Botones extra: Añadir Stock y Editar
+                const actionButtons = `
+                    <div class="absolute top-3 right-3 flex gap-1 z-10">
+                        <button onclick="window.app.openEditBookModal('${categoria.nombreCategoria}', '${book.id}')" title="Editar Libro" class="w-7 h-7 bg-white text-slate-400 hover:text-indigo-600 rounded-full flex items-center justify-center shadow-sm border border-slate-200 hover:border-indigo-300 transition-colors">
+                            <i class="fas fa-pen text-[10px]"></i>
+                        </button>
+                        <button onclick="window.app.quickAddStock('${categoria.nombreCategoria}', '${book.id}')" title="Aumentar Stock (+1)" class="w-7 h-7 bg-white text-slate-400 hover:text-emerald-600 rounded-full flex items-center justify-center shadow-sm border border-slate-200 hover:border-emerald-300 transition-colors">
+                            <i class="fas fa-plus text-[10px]"></i>
+                        </button>
+                    </div>
+                `;
+                
                 slotEl.innerHTML = `
-                    <div class="p-5 flex-grow flex flex-col justify-between">
+                    ${actionButtons}
+                    <div class="p-5 flex-grow flex flex-col justify-between pt-8">
                         <div>
                             <div class="flex justify-between items-start gap-2 mb-2">
                                 <span class="text-[10px] font-bold tracking-wider text-slate-400 uppercase font-mono">${book.id}</span>
-                                <span class="text-[10px] font-mono text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">Espacio ${index}</span>
+                                <span class="text-[10px] font-mono text-white ${isOutOfStock ? 'bg-slate-400' : 'bg-emerald-500'} px-2 py-0.5 rounded-full font-semibold">Stock: ${book.stock}</span>
                             </div>
-                            <h4 class="font-bold text-slate-800 leading-snug mb-1 line-clamp-2 text-base">${book.title}</h4>
+                            <h4 class="font-bold text-slate-800 leading-snug mb-1 line-clamp-2 text-base pr-4">${book.title}</h4>
                             <p class="text-xs text-slate-500 flex items-center gap-1.5"><i class="fas fa-feather text-slate-350"></i><span class="line-clamp-1">${book.author}</span></p>
                         </div>
                         <div class="mt-4">
-                            <button onclick="window.app.openBorrowModal(${index})" class="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl shadow-sm hover:shadow-md transition-all flex justify-center items-center gap-2 group">
-                                <i class="fas fa-book-reader group-hover:scale-110 transition-transform"></i> Prestar Libro
-                            </button>
+                            ${isOutOfStock 
+                                ? `<button disabled class="w-full py-2.5 bg-slate-200 text-slate-500 text-xs font-bold rounded-xl cursor-not-allowed">Sin Stock</button>`
+                                : `<button onclick="window.app.openBorrowModal('${categoria.nombreCategoria}', '${book.id}', '${book.title.replace(/'/g, "\\'")}')" class="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl shadow-sm hover:shadow-md transition-all flex justify-center items-center gap-2 group">
+                                    <i class="fas fa-book-reader group-hover:scale-110 transition-transform"></i> Prestar Libro
+                                   </button>`
+                            }
                         </div>
                     </div>
                 `;
-            } else {
-                // ESTADO: Silueta de Libro Vacío
-                slotEl.className = `slot-card bg-slate-50/40 border border-dashed border-slate-200 rounded-2xl flex flex-col items-center justify-center p-6 h-[230px] cursor-pointer hover:border-indigo-400 hover:bg-indigo-50/30 group relative transition-all ${hiddenClass}`;
-                slotEl.onclick = () => this.openAddModal(index);
-                slotEl.innerHTML = `
-                    <span class="absolute top-3 right-3 text-[10px] font-mono text-slate-400 bg-slate-100/80 px-1.5 py-0.5 rounded">Espacio ${index}</span>
-                    <div class="w-14 h-14 rounded-2xl border border-dashed border-slate-300 flex items-center justify-center text-slate-300 group-hover:text-indigo-600 group-hover:border-indigo-300 group-hover:scale-105 group-hover:bg-white group-hover:shadow-sm transition-all mb-3 relative">
-                        <i class="fas fa-book text-2xl opacity-40"></i>
-                        <i class="fas fa-plus text-[10px] absolute bottom-2 right-2 bg-slate-100 group-hover:bg-indigo-50 px-1 rounded-full border border-slate-200"></i>
-                    </div>
-                    <p class="text-sm font-semibold text-slate-500 group-hover:text-indigo-600 transition-colors">Añadir Nuevo Libro</p>
-                    <p class="text-[11px] text-slate-400 mt-1 opacity-0 group-hover:opacity-100 transition-opacity">Clic para registrar aquí</p>
-                `;
-            }
+                grid.appendChild(slotEl);
+            });
             
-            this.shelfContainer.appendChild(slotEl);
+            gridWrapper.appendChild(grid);
+            section.appendChild(gridWrapper);
+            this.shelfContainer.appendChild(section);
         });
     }
 
-    /**
-     * Renderiza la lista de usuarios.
-     * @param {Array} usersData Lista de usuarios.
-     */
+    /** Incrementar stock rápidamente */
+    async quickAddStock(categoria, id) {
+        try {
+            // Buscamos el libro en el frontend current list
+            let libroActual = null;
+            this.currentCatalogo.forEach(cat => {
+                if(cat.nombreCategoria === categoria) {
+                    const found = cat.libros.find(l => l.id === id);
+                    if(found) libroActual = found;
+                }
+            });
+            
+            if(libroActual) {
+                // RegistrarLibro del backend suma el stock si el ID ya existe en el AVL
+                const res = await agregarLibro(categoria, libroActual);
+                this.showToast(res.message, 'success');
+                await this.loadCatalogo();
+            }
+        } catch (error) {
+            this.showToast(error.message, 'error');
+        }
+    }
+
+    /** Renderiza la lista de usuarios con opción de editar */
     renderUsers(usersData) {
         this.usersContainer.innerHTML = '';
         if (usersData.length === 0) {
             this.usersContainer.innerHTML = `
                 <div class="col-span-full bg-white p-12 text-center rounded-2xl border border-slate-150 text-slate-400 font-medium">
                     <i class="fas fa-users-slash text-4xl mb-3 block text-slate-300"></i>
-                    No hay usuarios registrados en el sistema.
+                    No hay usuarios registrados.
                 </div>
             `;
             return;
@@ -196,24 +285,34 @@ class LibraryApp {
         
         usersData.forEach(user => {
             const userCard = document.createElement('div');
-            userCard.className = 'bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between hover:shadow-md transition-shadow duration-200';
+            userCard.className = 'bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between hover:shadow-md transition-shadow duration-200 relative';
             
+            // Botón editar usuario
+            const editBtn = `
+                <button onclick="window.app.openEditUserModal('${user.id}')" title="Editar Usuario" class="absolute top-4 right-4 w-7 h-7 bg-slate-50 text-slate-400 hover:text-indigo-600 rounded-full flex items-center justify-center shadow-sm border border-slate-200 hover:border-indigo-300 transition-colors z-10">
+                    <i class="fas fa-pen text-[10px]"></i>
+                </button>
+            `;
+
             let borrowedListHtml = '';
             if (!user.librosPrestados || user.librosPrestados.length === 0) {
                 borrowedListHtml = `
                     <div class="text-xs text-emerald-600 bg-emerald-50 px-3 py-2 rounded-xl flex items-center gap-2 mt-2 font-medium">
-                        <i class="fas fa-check-circle"></i> Sin libros prestados
+                        <i class="fas fa-check-circle"></i> Sin préstamos activos
                     </div>
                 `;
             } else {
                 borrowedListHtml = `
                     <div class="space-y-1.5 mt-2">
-                        ${user.librosPrestados.map(bookId => {
+                        ${user.librosPrestados.map(prestamo => {
                             return `
                                 <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-100 group/item">
-                                    <span class="text-xs text-slate-600 font-semibold font-mono"><i class="fas fa-book text-[10px] text-slate-400 mr-1.5"></i>${bookId}</span>
-                                    <button onclick="window.app.quickReturn('${bookId}')" class="text-[10px] text-emerald-600 bg-white hover:bg-emerald-600 hover:text-white px-2 py-1 rounded-md border border-slate-200 hover:border-transparent transition-all shadow-sm flex items-center gap-1 opacity-0 group-hover/item:opacity-100">
-                                        <i class="fas fa-undo"></i> Devolver
+                                    <div class="flex flex-col">
+                                        <span class="text-xs text-slate-700 font-semibold line-clamp-1"><i class="fas fa-book text-[10px] text-slate-400 mr-1.5"></i>${prestamo.titulo}</span>
+                                        <span class="text-[10px] text-slate-400 font-mono mt-0.5">TRX: ${prestamo.transaccionId}</span>
+                                    </div>
+                                    <button data-prestamo-id="${prestamo.transaccionId}" onclick="window.app.quickReturn('${prestamo.transaccionId}')" class="text-[10px] text-emerald-600 bg-white hover:bg-emerald-600 hover:text-white px-2 py-1 rounded-md border border-slate-200 hover:border-transparent transition-all shadow-sm flex items-center gap-1 opacity-0 group-hover/item:opacity-100">
+                                        <i class="fas fa-undo"></i>
                                     </button>
                                 </div>
                             `;
@@ -223,12 +322,13 @@ class LibraryApp {
             }
 
             userCard.innerHTML = `
+                ${editBtn}
                 <div>
                     <div class="flex items-center gap-3 mb-4">
                         <div class="w-10 h-10 bg-indigo-50 text-indigo-600 font-bold rounded-xl flex items-center justify-center shadow-sm">
                             ${user.nombre.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase()}
                         </div>
-                        <div>
+                        <div class="pr-6">
                             <h4 class="font-bold text-slate-800 text-sm leading-tight">${user.nombre}</h4>
                             <span class="text-[11px] text-slate-400 font-mono">ID: ${user.id}</span>
                         </div>
@@ -246,26 +346,131 @@ class LibraryApp {
         });
     }
 
-    /** Maneja la barra de búsqueda rápida del estante */
-    async handleSearch(query) {
-        if (!query.trim()) {
-            this.renderShelf(this.currentShelf);
+    /** Renderiza la tabla de préstamos activos */
+    renderLoans(loansData) {
+        this.loansTableBody.innerHTML = '';
+        if (loansData.length === 0) {
+            this.loansTableBody.innerHTML = `
+                <tr>
+                    <td colspan="5" class="px-6 py-12 text-center text-slate-400 text-sm">
+                        <i class="fas fa-box-open text-3xl block mb-2 text-slate-300"></i>
+                        No hay préstamos activos en este momento.
+                    </td>
+                </tr>
+            `;
             return;
         }
-        const indices = await buscarLibro(query);
-        this.renderShelf(this.currentShelf, indices);
+
+        loansData.forEach(loan => {
+            const tr = document.createElement('tr');
+            tr.className = "hover:bg-slate-50 transition-colors border-b border-slate-50";
+            tr.innerHTML = `
+                <td class="px-6 py-4">
+                    <span class="text-xs font-mono font-semibold text-slate-600 bg-slate-100 px-2 py-1 rounded">${loan.idPrestamo}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <div class="text-sm font-semibold text-slate-800">${loan.refLibro.title}</div>
+                    <div class="text-xs text-slate-400">ID: ${loan.refLibro.id}</div>
+                </td>
+                <td class="px-6 py-4">
+                    <div class="text-sm font-semibold text-slate-800">${loan.refUsuario.nombre}</div>
+                    <div class="text-xs text-slate-400">${loan.refUsuario.tipoDocumento}: ${loan.refUsuario.numeroDocumento}</div>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-xs text-slate-500"><i class="far fa-calendar-alt mr-1"></i>${new Date(loan.fechaLimite).toLocaleDateString()}</span>
+                </td>
+                <td class="px-6 py-4 text-center">
+                    <button data-prestamo-id="${loan.idPrestamo}" onclick="window.app.quickReturn('${loan.idPrestamo}')" class="px-3 py-1.5 bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white rounded-lg text-xs font-semibold transition-colors border border-emerald-200 hover:border-transparent">
+                        Devolver
+                    </button>
+                </td>
+            `;
+            this.loansTableBody.appendChild(tr);
+        });
     }
 
-    /** Devuelve un libro por ID directamente desde el panel de usuarios */
-    async quickReturn(bookId) {
+    /** Devuelve un libro rápidamente usando el dataset ID de transacción */
+    async quickReturn(trxId) {
         try {
-            await devolverLibroAPrimeraRanuraDisponible(bookId);
-            this.showToast(`Libro ${bookId} devuelto y asignado automáticamente al estante.`, 'success');
+            const result = await devolverLibro(trxId);
+            this.showToast(result.message, 'success');
             await this.loadData();
         } catch (error) {
             this.showToast(error.message, 'error');
         }
     }
+
+    /** Maneja la búsqueda (ahora incluye categoría) */
+    async handleSearch(query) {
+        if (!query.trim()) {
+            this.renderCatalogo(this.currentCatalogo);
+            return;
+        }
+        
+        try {
+            const resultadosFiltrados = await buscarLibro(query);
+            // Agrupar resultados por categoría para mantener la vista de acordeón
+            const renderData = [];
+            
+            resultadosFiltrados.forEach(book => {
+                let cat = renderData.find(c => c.nombreCategoria === book.categoria);
+                if (!cat) {
+                    cat = { nombreCategoria: book.categoria, libros: [] };
+                    renderData.push(cat);
+                }
+                cat.libros.push(book);
+            });
+            
+            this.renderCatalogo(renderData);
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    // ==========================================
+    // DIAGRAMA DE ESTRUCTURAS (BONUS)
+    // ==========================================
+    renderDiagram(tipo) {
+        this.diagramContainer.innerHTML = '';
+        if (tipo === 'categorias') {
+            // Render BST Categorías
+            if(this.currentCatalogo.length === 0) {
+                this.diagramContainer.innerHTML = '<p class="text-slate-400">Árbol vacío</p>';
+                return;
+            }
+            
+            // Reconstruir una estructura de árbol simple para renderizar
+            // En una app real, traeríamos la estructura del árbol desde el backend.
+            // Para fines de este bonus interactivo simularemos el renderizado jerárquico.
+            this.diagramContainer.innerHTML = `
+                <div class="text-center w-full max-w-2xl text-slate-500 text-sm font-medium border border-dashed border-slate-300 p-6 rounded-xl bg-white">
+                    <i class="fas fa-sitemap text-3xl mb-3 text-indigo-300 block"></i>
+                    [Árbol Binario de Búsqueda de Categorías]<br><br>
+                    (Raíz) ${this.currentCatalogo.length > 0 ? this.currentCatalogo[0].nombreCategoria : ''}<br>
+                    <div class="flex justify-center gap-12 mt-4 text-xs">
+                        <div>
+                           <i class="fas fa-arrow-down-left text-slate-300"></i><br> Nodos Menores (Izq)
+                        </div>
+                        <div>
+                           <br> Nodos Mayores (Der) <i class="fas fa-arrow-down-right text-slate-300"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-xs text-slate-400 italic">Cada categoría contiene en su interior un Árbol AVL apuntando a los libros.</div>
+                </div>
+            `;
+        } else {
+            // Render AVL Usuarios
+            this.diagramContainer.innerHTML = `
+                <div class="text-center w-full max-w-2xl text-slate-500 text-sm font-medium border border-dashed border-slate-300 p-6 rounded-xl bg-white">
+                    <i class="fas fa-balance-scale text-3xl mb-3 text-emerald-300 block"></i>
+                    [Árbol AVL de Usuarios]<br><br>
+                    Los ${this.currentUsers.length} usuarios están ordenados por ID de forma balanceada.<br>
+                    <div class="mt-4 text-xs text-emerald-500 font-semibold bg-emerald-50 inline-block px-3 py-1 rounded">O(log n) garantizado en Búsqueda, Inserción y Eliminación</div>
+                </div>
+            `;
+        }
+    }
+
 
     // ==========================================
     // CONTROLADOR DE MODALES
@@ -291,7 +496,6 @@ class LibraryApp {
         
         setTimeout(() => {
             modal.classList.add('hidden');
-            // Limpiar formularios al cerrar
             if(modalId === 'addModal' || modalId === 'returnModal' || modalId === 'borrowModal' || modalId === 'addUserModal') {
                 modal.querySelector('form')?.reset();
             }
@@ -302,15 +506,11 @@ class LibraryApp {
     // ACCIONES DEL DOMINIO
     // ==========================================
 
-    /** Modal de Añadir Libro */
-    openAddModal(index) {
-        this.selectedSlot = index;
-        document.getElementById('addSlotNum').innerText = `Espacio #${index}`;
-        this.openModal('addModal');
-    }
+    openAddModal() { this.openModal('addModal'); }
 
     async handleAddSubmit(e) {
         e.preventDefault();
+        const categoria = document.getElementById('addCategory').value.trim();
         const libro = {
             id: document.getElementById('addId').value.trim(),
             title: document.getElementById('addTitle').value.trim(),
@@ -318,8 +518,8 @@ class LibraryApp {
         };
 
         try {
-            await agregarLibro(this.selectedSlot, libro);
-            this.showToast(`Libro agregado exitosamente.`, 'success');
+            const res = await agregarLibro(categoria, libro);
+            this.showToast(res.message, 'success');
             this.closeModal('addModal');
             await this.loadData();
         } catch (error) {
@@ -327,24 +527,98 @@ class LibraryApp {
         }
     }
 
-    /** Modal de Registrar Préstamo */
-    async openBorrowModal(index) {
-        const book = this.currentShelf[index];
-        if(!book) return;
+    openEditBookModal(categoria, libroId) {
+        let libroData = null;
+        this.currentCatalogo.forEach(cat => {
+            if(cat.nombreCategoria === categoria) {
+                const found = cat.libros.find(l => l.id === libroId);
+                if(found) libroData = found;
+            }
+        });
         
-        this.selectedSlot = index;
-        this.selectedBookId = book.id;
-        document.getElementById('borrowTitle').innerText = book.title;
-        document.getElementById('borrowSlotNum').innerText = index;
+        if (libroData) {
+            document.getElementById('editBookOriginalId').value = libroData.id;
+            document.getElementById('editBookOriginalCategory').value = categoria;
+            
+            document.getElementById('editBookId').value = libroData.id;
+            document.getElementById('editBookCategory').value = categoria;
+            document.getElementById('editBookTitle').value = libroData.title;
+            document.getElementById('editBookAuthor').value = libroData.author;
+            
+            this.openModal('editBookModal');
+        }
+    }
+
+    async handleEditBookSubmit(e) {
+        e.preventDefault();
+        const originalId = document.getElementById('editBookOriginalId').value;
+        const originalCategory = document.getElementById('editBookOriginalCategory').value;
         
-        // Cargar usuarios en el dropdown
+        const nuevosDatos = {
+            id: document.getElementById('editBookId').value.trim(),
+            categoria: document.getElementById('editBookCategory').value.trim(),
+            title: document.getElementById('editBookTitle').value.trim(),
+            author: document.getElementById('editBookAuthor').value.trim()
+        };
+
+        try {
+            await editarLibro(originalCategory, originalId, nuevosDatos);
+            this.showToast("Libro actualizado exitosamente", 'success');
+            this.closeModal('editBookModal');
+            await this.loadData();
+        } catch (error) {
+            this.showToast(error.message, 'error');
+        }
+    }
+
+    openEditUserModal(userId) {
+        const user = this.currentUsers.find(u => u.id === userId);
+        if (user) {
+            document.getElementById('editUserOriginalId').value = user.id;
+            document.getElementById('editUserId').value = user.id;
+            document.getElementById('editUserDocType').value = user.tipoDocumento;
+            document.getElementById('editUserDocNum').value = user.numeroDocumento;
+            document.getElementById('editUserName').value = user.nombre;
+            
+            this.openModal('editUserModal');
+        }
+    }
+
+    async handleEditUserSubmit(e) {
+        e.preventDefault();
+        const originalId = document.getElementById('editUserOriginalId').value;
+        
+        const nuevosDatos = {
+            id: document.getElementById('editUserId').value.trim(),
+            tipoDocumento: document.getElementById('editUserDocType').value,
+            numeroDocumento: document.getElementById('editUserDocNum').value.trim(),
+            nombre: document.getElementById('editUserName').value.trim()
+        };
+
+        try {
+            await editarUsuario(originalId, nuevosDatos);
+            this.showToast("Usuario actualizado exitosamente", 'success');
+            this.closeModal('editUserModal');
+            await this.loadData();
+        } catch (error) {
+            this.showToast(error.message, 'error');
+        }
+    }
+
+    async openBorrowModal(categoria, libroId, libroTitle) {
+        this.selectedCategory = categoria;
+        this.selectedBookId = libroId;
+        
+        document.getElementById('borrowTitle').innerText = libroTitle;
+        document.getElementById('borrowCategory').innerText = categoria;
+        
         this.borrowUserSelect.innerHTML = '';
         try {
             const usersList = await getUsers();
             if (usersList.length === 0) {
                 const opt = document.createElement('option');
                 opt.value = '';
-                opt.innerText = '-- Registra un usuario primero en Gestión de Usuarios --';
+                opt.innerText = '-- Registra un usuario primero --';
                 this.borrowUserSelect.appendChild(opt);
             } else {
                 usersList.forEach(user => {
@@ -365,13 +639,13 @@ class LibraryApp {
         e.preventDefault();
         const userId = this.borrowUserSelect.value;
         if (!userId) {
-            this.showToast('Es necesario seleccionar un usuario para asignar el préstamo.', 'error');
+            this.showToast('Selecciona un usuario válido.', 'error');
             return;
         }
         
         try {
-            await vincularPrestamo(this.selectedBookId, userId);
-            this.showToast(`Libro asignado con éxito a ${userId}.`, 'success');
+            const res = await prestarLibro(userId, this.selectedCategory, this.selectedBookId);
+            this.showToast(`Préstamo exitoso. TRX: ${res.transaccionId}`, 'success');
             this.closeModal('borrowModal');
             await this.loadData();
         } catch (error) {
@@ -379,61 +653,52 @@ class LibraryApp {
         }
     }
 
-    /** Modal de Devolución */
     openDevolverModal() {
-        this.foundReturnBookId = null;
+        this.foundReturnTrxId = null;
         this.returnBookDetails.classList.add('hidden');
+        document.getElementById('returnConfirmTitle').innerText = '';
+        document.getElementById('returnConfirmUser').innerText = '';
+        document.getElementById('returnConfirmDate').innerText = '';
         
-        // Limpiar labels
-        this.returnConfirmTitle.innerText = '';
-        this.returnConfirmAuthor.innerText = '';
-        this.returnConfirmUser.innerText = '';
-        
-        // Deshabilitar botón de confirmación inicial
-        this.confirmReturnBtn.disabled = true;
-        this.confirmReturnBtn.className = "px-5 py-2.5 bg-slate-300 text-white rounded-xl font-medium cursor-not-allowed transition-colors";
+        const btn = document.getElementById('confirmReturnBtn');
+        btn.disabled = true;
+        btn.className = "px-5 py-2.5 bg-slate-300 text-white rounded-xl font-medium cursor-not-allowed transition-colors";
         
         this.openModal('returnModal');
     }
 
-    /** Buscar libro para devolución */
     async handleSearchReturnBook() {
-        const bookId = this.returnIdInput.value.trim();
-        if (!bookId) {
-            this.showToast('Por favor, ingresa un ID / ISBN válido.', 'error');
+        const trxId = document.getElementById('returnId').value.trim();
+        if (!trxId) {
+            this.showToast('Ingresa un ID de Transacción.', 'error');
             return;
         }
         
         try {
-            const result = await buscarLibroPrestado(bookId);
-            this.foundReturnBookId = bookId;
+            const trxData = await buscarTransaccionPrestamo(trxId);
+            this.foundReturnTrxId = trxId;
             
-            // Poblar campos estáticos
-            this.returnConfirmTitle.innerText = result.book.title;
-            this.returnConfirmAuthor.innerText = result.book.author;
-            this.returnConfirmUser.innerText = result.user ? `${result.user.nombre} (ID: ${result.user.id})` : 'Ninguno / Registro Interno';
+            document.getElementById('returnConfirmTitle').innerText = trxData.refLibro.title;
+            document.getElementById('returnConfirmUser').innerText = `${trxData.refUsuario.nombre} (ID: ${trxData.refUsuario.id})`;
+            document.getElementById('returnConfirmDate').innerText = new Date(trxData.fechaLimite).toLocaleDateString();
             
-            // Mostrar contenedor de confirmación
             this.returnBookDetails.classList.remove('hidden');
             
-            // Habilitar botón de devolución
-            this.confirmReturnBtn.disabled = false;
-            this.confirmReturnBtn.className = "px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-medium shadow-md shadow-emerald-200 transition-colors cursor-pointer";
+            const btn = document.getElementById('confirmReturnBtn');
+            btn.disabled = false;
+            btn.className = "px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-medium shadow-md shadow-emerald-200 transition-colors cursor-pointer";
         } catch (error) {
             this.showToast(error.message, 'error');
-            this.returnBookDetails.classList.add('hidden');
-            this.confirmReturnBtn.disabled = true;
-            this.confirmReturnBtn.className = "px-5 py-2.5 bg-slate-300 text-white rounded-xl font-medium cursor-not-allowed transition-colors";
         }
     }
 
     async handleReturnSubmit(e) {
         e.preventDefault();
-        if (!this.foundReturnBookId) return;
+        if (!this.foundReturnTrxId) return;
         
         try {
-            const result = await devolverLibroAPrimeraRanuraDisponible(this.foundReturnBookId);
-            this.showToast(`Devolución exitosa. Ubicado automáticamente en Espacio #${result.posicion}.`, 'success');
+            const result = await devolverLibro(this.foundReturnTrxId);
+            this.showToast(result.message, 'success');
             this.closeModal('returnModal');
             await this.loadData();
         } catch (error) {
@@ -441,10 +706,7 @@ class LibraryApp {
         }
     }
 
-    /** Modal de Añadir Usuario */
-    openAddUserModal() {
-        this.openModal('addUserModal');
-    }
+    openAddUserModal() { this.openModal('addUserModal'); }
 
     async handleAddUserSubmit(e) {
         e.preventDefault();
@@ -454,7 +716,7 @@ class LibraryApp {
         
         try {
             const result = await agregarUsuario({ nombre, tipoDocumento, numeroDocumento });
-            this.showToast(`Usuario ${result.usuario.nombre} registrado con éxito con el ID ${result.usuario.id}`, 'success');
+            this.showToast(`Usuario ${result.usuario.nombre} registrado con ID ${result.usuario.id}`, 'success');
             this.closeModal('addUserModal');
             await this.loadUsers();
         } catch (error) {
@@ -463,9 +725,8 @@ class LibraryApp {
     }
 
     // ==========================================
-    // SISTEMA DE TOASTS (NOTIFICACIONES)
+    // SISTEMA DE TOASTS
     // ==========================================
-    
     showToast(msg, type = 'success') {
         const container = document.getElementById('toastContainer');
         const toast = document.createElement('div');
@@ -497,7 +758,6 @@ class LibraryApp {
     }
 }
 
-// Iniciar aplicación al cargar el DOM
 document.addEventListener('DOMContentLoaded', () => {
     new LibraryApp();
 });

@@ -1,236 +1,197 @@
 /**
  * js/api.js
  * 
- * Capa de Servicios (Mock API)
- * Simula el backend para un sistema basado en un Arreglo de tamaño Fijo (O(1)).
+ * Capa de Servicios
+ * Se conecta con la nueva arquitectura basada en Árboles (BST y AVL).
  */
+import { SistemaBiblioteca } from './SistemaBiblioteca.js';
 
-const TOTAL_SLOTS = 100;
-// Representación del estante: arreglo de tamaño fijo
-let shelf = new Array(TOTAL_SLOTS).fill(null);
+// Instancia única del backend simulado
+const backend = new SistemaBiblioteca();
 
-// Datos iniciales para poblar el estante e ilustrar el diseño.
+// Datos iniciales para poblar la estructura e ilustrar el diseño.
 const dummyData = [
-    { id: '101', title: 'Cien Años de Soledad', author: 'Gabriel García Márquez' },
-    { id: '102', title: '1984', author: 'George Orwell' },
-    { id: '103', title: 'Un Mundo Feliz', author: 'Aldous Huxley' },
-    null, // Ranura vacía intencional (Posición 3)
-    { id: '105', title: 'Rayuela', author: 'Julio Cortázar' },
-    { id: '106', title: 'Ficciones', author: 'Jorge Luis Borges' },
-    null, // Ranura vacía intencional (Posición 6)
-    { id: '108', title: 'La Metamorfosis', author: 'Franz Kafka' },
-    { id: '109', title: 'El Aleph', author: 'Jorge Luis Borges' },
-    { id: '110', title: 'Pedro Páramo', author: 'Juan Rulfo' }
+    { id: '101', title: 'Cien Años de Soledad', author: 'Gabriel García Márquez', categoria: 'Novela' },
+    { id: '102', title: '1984', author: 'George Orwell', categoria: 'Ciencia Ficción' },
+    { id: '103', title: 'Un Mundo Feliz', author: 'Aldous Huxley', categoria: 'Ciencia Ficción' },
+    { id: '105', title: 'Rayuela', author: 'Julio Cortázar', categoria: 'Novela' },
+    { id: '106', title: 'Ficciones', author: 'Jorge Luis Borges', categoria: 'Cuentos' },
+    { id: '108', title: 'La Metamorfosis', author: 'Franz Kafka', categoria: 'Novela' },
+    { id: '109', title: 'El Aleph', author: 'Jorge Luis Borges', categoria: 'Cuentos' },
+    { id: '110', title: 'Pedro Páramo', author: 'Juan Rulfo', categoria: 'Novela' }
 ];
 
-// Poblar el arreglo simulando estado inicial del backend
-dummyData.forEach((book, index) => {
-    if(index < TOTAL_SLOTS) shelf[index] = book;
+// Poblar los árboles con libros (O(log n))
+dummyData.forEach((book) => {
+    backend.registrarLibro(book.categoria, { 
+        id: book.id, 
+        title: book.title, 
+        author: book.author,
+        stock: 1
+    });
 });
 
-// NUEVO: Array simulado para Usuarios (Estructura lineal)
-let users = [
-    { id: 'USR-101', nombre: 'Ana García', tipoDocumento: 'CC', numeroDocumento: '100223344', librosPrestados: ['104'] },
-    { id: 'USR-102', nombre: 'Carlos Mendoza', tipoDocumento: 'CC', numeroDocumento: '100556677', librosPrestados: [] },
-    { id: 'USR-103', nombre: 'Elena Rostova', tipoDocumento: 'CE', numeroDocumento: 'E-998877', librosPrestados: [] }
-];
+// Poblar Usuarios (AVL puro)
+backend.registrarUsuario({ id: 'USR-101', nombre: 'Ana García', tipoDocumento: 'CC', numeroDocumento: '100223344' });
+backend.registrarUsuario({ id: 'USR-102', nombre: 'Carlos Mendoza', tipoDocumento: 'CC', numeroDocumento: '100556677' });
+backend.registrarUsuario({ id: 'USR-103', nombre: 'Elena Rostova', tipoDocumento: 'CE', numeroDocumento: 'E-998877' });
 
-// Contador para la auto-generación de IDs
-let nextUserId = 104;
+// Préstamo inicial
+backend.realizarPrestamo('USR-101', 'Novela', '101');
 
-// NUEVO: Registro de libros que están prestados (Estructura lineal)
-let borrowedBooksRegistry = [
-    { id: '104', title: 'Don Quijote de la Mancha', author: 'Miguel de Cervantes' }
-];
 
 /** 
- * Obtiene el estado completo del estante.
- * @returns {Promise<Array>} Arreglo de 100 elementos.
+ * Obtiene el catálogo completo jerarquizado (Categorías -> Libros).
+ * @returns {Promise<Array>}
  */
-export const getShelf = async () => {
-    return new Promise(resolve => setTimeout(() => resolve([...shelf]), 150)); 
+export const getCatalogo = async () => {
+    return new Promise(resolve => setTimeout(() => resolve(backend.obtenerTodoElCatalogo()), 100)); 
 };
 
 /**
- * Agrega un nuevo libro en una posición específica del arreglo.
- * @param {number} posicion Índice del arreglo.
+ * Agrega un nuevo libro a una categoría (O(log n)).
+ * @param {string} categoria Nombre de la categoría.
  * @param {Object} libro Datos del libro.
  */
-export const agregarLibro = async (posicion, libro) => {
+export const agregarLibro = async (categoria, libro) => {
     return new Promise((resolve, reject) => {
         setTimeout(() => {
-            if (posicion < 0 || posicion >= TOTAL_SLOTS) {
-                return reject(new Error("Posición inválida. Debe ser entre 0 y 99."));
+            try {
+                const result = backend.registrarLibro(categoria, libro);
+                resolve(result);
+            } catch (err) {
+                reject(err);
             }
-            if (shelf[posicion] !== null) {
-                return reject(new Error(`El espacio ${posicion} ya está ocupado.`));
-            }
-            
-            shelf[posicion] = libro; 
-            resolve({ success: true, libro });
-        }, 200);
+        }, 150);
     });
 };
 
 /**
- * Presta un libro retirándolo del estante.
- * @param {number} posicion Índice del arreglo.
+ * Realiza un préstamo vinculando Usuario y Libro mediante punteros en un AVL de Transacciones.
  */
-export const prestarLibro = async (posicion) => {
+export const prestarLibro = async (usuarioId, categoria, libroId) => {
     return new Promise((resolve, reject) => {
         setTimeout(() => {
-            if (!shelf[posicion]) {
-                return reject(new Error("No hay libro en esta posición para prestar."));
+            try {
+                const result = backend.realizarPrestamo(usuarioId, categoria, libroId);
+                resolve(result);
+            } catch (err) {
+                reject(err);
             }
-            
-            const book = shelf[posicion];
-            shelf[posicion] = null; // Libera la ranura 
-            resolve({ success: true, book });
-        }, 200);
+        }, 150);
     });
 };
 
 /**
- * Búsqueda de libros en el estante.
+ * Búsqueda global de libros en el catálogo.
  * @param {string} criterio Texto a buscar.
- * @returns {Promise<Array<number>>} Índices donde hay coincidencias.
+ * @returns {Promise<Array>} Lista de libros que coinciden.
  */
 export const buscarLibro = async (criterio) => {
     return new Promise(resolve => {
         setTimeout(() => {
-            const query = criterio.toLowerCase().trim();
-            const resultados = shelf.map((libro, index) => {
-                if (libro && (
-                    libro.title.toLowerCase().includes(query) || 
-                    libro.author.toLowerCase().includes(query) || 
-                    libro.id.toLowerCase().includes(query)
-                )) {
-                    return index; 
-                }
-                return null;
-            }).filter(index => index !== null);
-            
-            resolve(resultados);
+            resolve(backend.buscarLibroGlobal(criterio));
         }, 100);
     });
 };
 
 /**
  * Obtiene la lista de usuarios.
- * @returns {Promise<Array>} Lista de usuarios.
+ * @returns {Promise<Array>}
  */
 export const getUsers = async () => {
-    return new Promise(resolve => setTimeout(() => resolve([...users]), 150));
+    return new Promise(resolve => setTimeout(() => resolve(backend.obtenerTodosLosUsuarios()), 100));
 };
 
 /**
- * Agrega un nuevo usuario al sistema con ID autogenerado.
- * @param {Object} usuario Datos del usuario { nombre, tipoDocumento, numeroDocumento }.
+ * Agrega un nuevo usuario al sistema con AVL de control.
  */
 export const agregarUsuario = async (usuario) => {
     return new Promise((resolve, reject) => {
         setTimeout(() => {
-            if (!usuario.nombre || !usuario.tipoDocumento || !usuario.numeroDocumento) {
-                return reject(new Error("Nombre, Tipo de Documento y Número de Documento son obligatorios."));
+            try {
+                if (!usuario.nombre || !usuario.tipoDocumento || !usuario.numeroDocumento) {
+                    return reject(new Error("Nombre, Tipo de Documento y Número de Documento son obligatorios."));
+                }
+                const newId = `USR-${Math.floor(Math.random()*10000) + 200}`;
+                usuario.id = newId;
+                const result = backend.registrarUsuario(usuario);
+                resolve(result);
+            } catch(err) {
+                reject(err);
             }
-            const newId = `USR-${nextUserId++}`;
-            const nuevoUsuario = {
-                id: newId,
-                nombre: usuario.nombre,
-                tipoDocumento: usuario.tipoDocumento,
-                numeroDocumento: usuario.numeroDocumento,
-                librosPrestados: []
-            };
-            users.push(nuevoUsuario);
-            resolve({ success: true, usuario: nuevoUsuario });
-        }, 200);
-    });
-};
-
-/**
- * Vincula un préstamo de libro a un usuario en el backend.
- * @param {string} libro_id ID del libro a prestar.
- * @param {string} usuario_id ID del usuario.
- */
-export const vincularPrestamo = async (libro_id, usuario_id) => {
-    return new Promise((resolve, reject) => {
-        setTimeout(() => {
-            const posicion = shelf.findIndex(b => b && b.id === libro_id);
-            if (posicion === -1) {
-                return reject(new Error("El libro no se encuentra disponible en el estante."));
-            }
-            
-            const user = users.find(u => u.id === usuario_id);
-            if (!user) {
-                return reject(new Error("Usuario no encontrado."));
-            }
-            
-            const book = shelf[posicion];
-            shelf[posicion] = null; // Liberar espacio en el estante
-            
-            // Registrar en libros prestados globales si no está
-            if (!borrowedBooksRegistry.some(b => b.id === libro_id)) {
-                borrowedBooksRegistry.push(book);
-            }
-            
-            // Asignar al usuario
-            if (!user.librosPrestados.includes(libro_id)) {
-                user.librosPrestados.push(libro_id);
-            }
-            
-            resolve({ success: true, book, user });
-        }, 200);
-    });
-};
-
-/**
- * Busca un libro prestado en el registro global para conocer sus detalles.
- * @param {string} libro_id ID del libro.
- */
-export const buscarLibroPrestado = async (libro_id) => {
-    return new Promise((resolve, reject) => {
-        setTimeout(() => {
-            const book = borrowedBooksRegistry.find(b => b.id === libro_id);
-            if (!book) {
-                return reject(new Error("El libro no está registrado como prestado en el sistema."));
-            }
-            const user = users.find(u => u.librosPrestados.includes(libro_id));
-            resolve({ book, user });
         }, 150);
     });
 };
 
 /**
- * Devuelve un libro prestado asignándolo automáticamente a la primera ranura disponible.
- * @param {string} libro_id ID del libro a devolver.
+ * Busca una transacción por ID para mostrar detalles antes de devolver.
+ * @param {string} transaccionId ID de la transacción (TRX-...)
  */
-export const devolverLibroAPrimeraRanuraDisponible = async (libro_id) => {
+export const buscarTransaccionPrestamo = async (transaccionId) => {
     return new Promise((resolve, reject) => {
         setTimeout(() => {
-            const registryIndex = borrowedBooksRegistry.findIndex(b => b.id === libro_id);
-            if (registryIndex === -1) {
-                return reject(new Error("Este libro no está registrado como prestado en el sistema."));
+            const nodo = backend.prestamosAVL.buscar(transaccionId);
+            if (!nodo) {
+                return reject(new Error("Transacción no encontrada en el AVL de préstamos."));
             }
-            const book = borrowedBooksRegistry[registryIndex];
-            
-            const firstAvailableSlot = shelf.findIndex(slot => slot === null);
-            if (firstAvailableSlot === -1) {
-                return reject(new Error("No hay espacios disponibles en el estante."));
+            resolve(nodo.datos);
+        }, 150);
+    });
+};
+
+/**
+ * Devuelve un libro utilizando el ID de la transacción.
+ * Elimina la transacción del AVL y aumenta el stock.
+ */
+export const devolverLibro = async (transaccionId) => {
+    return new Promise((resolve, reject) => {
+        setTimeout(() => {
+            try {
+                const result = backend.devolverLibro(transaccionId);
+                resolve(result);
+            } catch(err) {
+                reject(err);
             }
-            
-            // Desvincular del usuario
-            const user = users.find(u => u.librosPrestados.includes(libro_id));
-            if (user) {
-                user.librosPrestados = user.librosPrestados.filter(id => id !== libro_id);
+        }, 150);
+    });
+};
+
+/**
+ * Obtiene todos los préstamos activos.
+ */
+export const obtenerTodosLosPrestamos = async () => {
+    return new Promise(resolve => setTimeout(() => resolve(backend.obtenerTodosLosPrestamos()), 100));
+};
+
+/**
+ * Edita los datos de un libro (Mantiene balanceo si cambia ID o Categoría)
+ */
+export const editarLibro = async (categoriaOriginal, idOriginal, nuevosDatos) => {
+    return new Promise((resolve, reject) => {
+        setTimeout(() => {
+            try {
+                const result = backend.editarLibro(categoriaOriginal, idOriginal, nuevosDatos);
+                resolve(result);
+            } catch(err) {
+                reject(err);
             }
-            
-            // Insertar en la primera ranura disponible
-            shelf[firstAvailableSlot] = book;
-            
-            // Eliminar del registro de prestados
-            borrowedBooksRegistry.splice(registryIndex, 1);
-            
-            resolve({ success: true, posicion: firstAvailableSlot, book });
-        }, 200);
+        }, 150);
+    });
+};
+
+/**
+ * Edita los datos de un usuario (Mantiene balanceo si cambia ID)
+ */
+export const editarUsuario = async (idOriginal, nuevosDatos) => {
+    return new Promise((resolve, reject) => {
+        setTimeout(() => {
+            try {
+                const result = backend.editarUsuario(idOriginal, nuevosDatos);
+                resolve(result);
+            } catch(err) {
+                reject(err);
+            }
+        }, 150);
     });
 };
