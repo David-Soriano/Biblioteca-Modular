@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,7 +13,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Custom CSS -->
     <link rel="stylesheet" href="css/styles.css">
-    
+
     <script>
         tailwind.config = {
             theme: {
@@ -21,10 +22,12 @@
         }
     </script>
 </head>
+
 <body class="bg-slate-50 text-slate-800 font-sans min-h-screen relative overflow-x-hidden">
-    
+
     <!-- Navbar -->
-    <nav class="glass-nav sticky top-0 z-40 px-6 py-4 shadow-sm flex flex-col lg:flex-row justify-between items-center gap-4">
+    <nav
+        class="glass-nav sticky top-0 z-40 px-6 py-4 shadow-sm flex flex-col lg:flex-row justify-between items-center gap-4">
         <div class="flex items-center gap-3">
             <div class="bg-indigo-600 text-white w-10 h-10 flex items-center justify-center rounded-xl shadow-md">
                 <i class="fas fa-layer-group text-xl"></i>
@@ -34,25 +37,30 @@
                 <p class="text-xs text-slate-500 font-medium">Sistema de Gestión (BST/AVL)</p>
             </div>
         </div>
-        
+
         <!-- Pestañas de Vista -->
         <div class="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl">
-            <button id="navShelfBtn" onclick="window.app.switchView('shelf')" class="px-4 py-2 text-sm font-semibold rounded-lg bg-white text-indigo-600 shadow-sm transition-all flex items-center gap-2">
+            <button id="navShelfBtn" onclick="window.app.switchView('shelf')"
+                class="px-4 py-2 text-sm font-semibold rounded-lg bg-white text-indigo-600 shadow-sm transition-all flex items-center gap-2">
                 <i class="fas fa-book"></i> Catálogo
             </button>
-            <button id="navUsersBtn" onclick="window.app.switchView('users')" class="px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all flex items-center gap-2">
+            <button id="navUsersBtn" onclick="window.app.switchView('users')"
+                class="px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all flex items-center gap-2">
                 <i class="fas fa-users"></i> Usuarios
             </button>
-            <button id="navLoansBtn" onclick="window.app.switchView('loans')" class="px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all flex items-center gap-2">
+            <button id="navLoansBtn" onclick="window.app.switchView('loans')"
+                class="px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all flex items-center gap-2">
                 <i class="fas fa-hand-holding-heart"></i> Préstamos Activos
             </button>
         </div>
-        
+
         <div class="flex items-center gap-3 w-full lg:w-auto justify-end">
-            <button onclick="window.app.openAddCategoryModal()" class="whitespace-nowrap bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-4 py-2 rounded-xl text-sm font-semibold shadow-sm transition-transform transform hover:-translate-y-0.5 flex items-center gap-2">
+            <button onclick="window.app.openAddCategoryModal()"
+                class="whitespace-nowrap bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-4 py-2 rounded-xl text-sm font-semibold shadow-sm transition-transform transform hover:-translate-y-0.5 flex items-center gap-2">
                 <i class="fas fa-folder-plus"></i> Añadir Categoría
             </button>
-            <button onclick="window.app.openAddModal()" class="whitespace-nowrap bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-md shadow-indigo-200 transition-transform transform hover:-translate-y-0.5 flex items-center gap-2">
+            <button onclick="window.app.openAddModal()"
+                class="whitespace-nowrap bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-md shadow-indigo-200 transition-transform transform hover:-translate-y-0.5 flex items-center gap-2">
                 <i class="fas fa-plus"></i> Añadir Libro
             </button>
         </div>
@@ -60,18 +68,21 @@
 
     <!-- Main Content -->
     <main class="max-w-[1400px] mx-auto px-6 py-8">
-        
+
         <!-- Vista: Estante -->
         <div id="shelfView" class="space-y-6">
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div
+                class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
                     <h2 class="text-2xl font-bold text-slate-800 mb-1">Catálogo de Libros (BST)</h2>
-                    <p class="text-slate-500 text-sm">Organizado por Categorías. Libros almacenados en árboles AVL independientes.</p>
+                    <p class="text-slate-500 text-sm">Organizado por Categorías. Libros almacenados en árboles AVL
+                        independientes.</p>
                 </div>
                 <!-- Buscador Rápido -->
                 <div class="relative w-full max-w-sm">
                     <i class="fas fa-search absolute left-4 top-3.5 text-slate-400"></i>
-                    <input type="text" id="searchInput" placeholder="Buscar título, autor, ID o categoría..." class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none shadow-sm transition-all text-sm">
+                    <input type="text" id="searchInput" placeholder="Buscar título, autor, ID o categoría..."
+                        class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none shadow-sm transition-all text-sm">
                 </div>
             </div>
 
@@ -83,12 +94,14 @@
 
         <!-- Vista: Usuarios -->
         <div id="usersView" class="hidden space-y-6">
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div
+                class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                     <h2 class="text-2xl font-bold text-slate-800 mb-1">Gestión de Usuarios (AVL)</h2>
                     <p class="text-slate-500 text-sm">Árbol AVL balanceado por ID de Usuario.</p>
                 </div>
-                <button onclick="window.app.openAddUserModal()" class="whitespace-nowrap bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-3 rounded-xl text-sm font-semibold shadow-md shadow-indigo-200 transition-transform transform hover:-translate-y-0.5 flex items-center gap-2">
+                <button onclick="window.app.openAddUserModal()"
+                    class="whitespace-nowrap bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-3 rounded-xl text-sm font-semibold shadow-md shadow-indigo-200 transition-transform transform hover:-translate-y-0.5 flex items-center gap-2">
                     <i class="fas fa-user-plus"></i> Añadir Nuevo Usuario
                 </button>
             </div>
@@ -101,7 +114,8 @@
 
         <!-- Vista: Préstamos Activos -->
         <div id="loansView" class="hidden space-y-6">
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div
+                class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                     <h2 class="text-2xl font-bold text-slate-800 mb-1">Préstamos Activos</h2>
                     <p class="text-slate-500 text-sm">Árbol AVL de transacciones. Devolución a un clic (O(log n)).</p>
@@ -112,7 +126,8 @@
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
-                            <tr class="bg-slate-50 border-b border-slate-100 text-xs uppercase tracking-wider text-slate-500 font-semibold">
+                            <tr
+                                class="bg-slate-50 border-b border-slate-100 text-xs uppercase tracking-wider text-slate-500 font-semibold">
                                 <th class="px-6 py-4">Transacción</th>
                                 <th class="px-6 py-4">Libro</th>
                                 <th class="px-6 py-4">Usuario</th>
@@ -135,63 +150,82 @@
 
     <!-- Modal: Agregar Categoría -->
     <div id="addCategoryModal" class="fixed inset-0 z-50 flex items-center justify-center hidden">
-        <div class="modal-overlay absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="window.app.closeModal('addCategoryModal')"></div>
-        <div class="modal-content relative bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 transform scale-95 opacity-0">
+        <div class="modal-overlay absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
+            onclick="window.app.closeModal('addCategoryModal')"></div>
+        <div
+            class="modal-content relative bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 transform scale-95 opacity-0">
             <div class="flex justify-between items-center mb-6">
                 <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
                     <i class="fas fa-folder-plus text-indigo-500"></i> Nueva Categoría
                 </h3>
-                <button onclick="window.app.closeModal('addCategoryModal')" class="text-slate-400 hover:text-slate-600 bg-slate-100 w-8 h-8 rounded-full flex items-center justify-center"><i class="fas fa-times"></i></button>
+                <button onclick="window.app.closeModal('addCategoryModal')"
+                    class="text-slate-400 hover:text-slate-600 bg-slate-100 w-8 h-8 rounded-full flex items-center justify-center"><i
+                        class="fas fa-times"></i></button>
             </div>
             <form id="addCategoryForm">
                 <div class="space-y-4">
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nombre de la Categoría</label>
-                        <input type="text" id="addCategoryName" required placeholder="Ej: Biografía" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
+                        <input type="text" id="addCategoryName" required placeholder="Ej: Biografía"
+                            class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
                     </div>
                 </div>
                 <div class="mt-8 flex justify-end gap-3">
-                    <button type="button" onclick="window.app.closeModal('addCategoryModal')" class="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-100 rounded-xl transition-colors">Cancelar</button>
-                    <button type="submit" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-medium shadow-md shadow-indigo-200 transition-colors">Guardar Categoría</button>
+                    <button type="button" onclick="window.app.closeModal('addCategoryModal')"
+                        class="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-100 rounded-xl transition-colors">Cancelar</button>
+                    <button type="submit"
+                        class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-medium shadow-md shadow-indigo-200 transition-colors">Guardar
+                        Categoría</button>
                 </div>
             </form>
         </div>
     </div>
-    
+
     <!-- Modal: Agregar Libro -->
     <div id="addModal" class="fixed inset-0 z-50 flex items-center justify-center hidden">
-        <div class="modal-overlay absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="window.app.closeModal('addModal')"></div>
-        <div class="modal-content relative bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 transform scale-95 opacity-0">
+        <div class="modal-overlay absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
+            onclick="window.app.closeModal('addModal')"></div>
+        <div
+            class="modal-content relative bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 transform scale-95 opacity-0">
             <div class="flex justify-between items-center mb-6">
                 <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
                     <i class="fas fa-plus-circle text-indigo-500"></i> Registrar Nuevo Libro
                 </h3>
-                <button onclick="window.app.closeModal('addModal')" class="text-slate-400 hover:text-slate-600 bg-slate-100 w-8 h-8 rounded-full flex items-center justify-center"><i class="fas fa-times"></i></button>
+                <button onclick="window.app.closeModal('addModal')"
+                    class="text-slate-400 hover:text-slate-600 bg-slate-100 w-8 h-8 rounded-full flex items-center justify-center"><i
+                        class="fas fa-times"></i></button>
             </div>
             <form id="addForm">
                 <div class="space-y-4">
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1.5">Categoría (BST)</label>
-                        <select id="addCategory" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all text-sm">
+                        <select id="addCategory" required
+                            class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all text-sm">
                             <option value="">Cargando categorías...</option>
                         </select>
                     </div>
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1.5">ID / ISBN (Clave AVL)</label>
-                        <input type="text" id="addId" required placeholder="Ej: 978-0131103" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
+                        <input type="text" id="addId" required placeholder="Ej: 978-0131103"
+                            class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
                     </div>
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1.5">Título del Libro</label>
-                        <input type="text" id="addTitle" required placeholder="Ej: Rayuela" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
+                        <input type="text" id="addTitle" required placeholder="Ej: Rayuela"
+                            class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
                     </div>
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1.5">Autor</label>
-                        <input type="text" id="addAuthor" required placeholder="Ej: Julio Cortázar" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
+                        <input type="text" id="addAuthor" required placeholder="Ej: Julio Cortázar"
+                            class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
                     </div>
                 </div>
                 <div class="mt-8 flex justify-end gap-3">
-                    <button type="button" onclick="window.app.closeModal('addModal')" class="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-100 rounded-xl transition-colors">Cancelar</button>
-                    <button type="submit" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-medium shadow-md shadow-indigo-200 transition-colors">Guardar / Aumentar Stock</button>
+                    <button type="button" onclick="window.app.closeModal('addModal')"
+                        class="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-100 rounded-xl transition-colors">Cancelar</button>
+                    <button type="submit"
+                        class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-medium shadow-md shadow-indigo-200 transition-colors">Guardar
+                        / Aumentar Stock</button>
                 </div>
             </form>
         </div>
@@ -199,13 +233,17 @@
 
     <!-- Modal: Editar Libro -->
     <div id="editBookModal" class="fixed inset-0 z-50 flex items-center justify-center hidden">
-        <div class="modal-overlay absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="window.app.closeModal('editBookModal')"></div>
-        <div class="modal-content relative bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 transform scale-95 opacity-0">
+        <div class="modal-overlay absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
+            onclick="window.app.closeModal('editBookModal')"></div>
+        <div
+            class="modal-content relative bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 transform scale-95 opacity-0">
             <div class="flex justify-between items-center mb-6">
                 <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
                     <i class="fas fa-pen text-indigo-500"></i> Editar Libro
                 </h3>
-                <button onclick="window.app.closeModal('editBookModal')" class="text-slate-400 hover:text-slate-600 bg-slate-100 w-8 h-8 rounded-full flex items-center justify-center"><i class="fas fa-times"></i></button>
+                <button onclick="window.app.closeModal('editBookModal')"
+                    class="text-slate-400 hover:text-slate-600 bg-slate-100 w-8 h-8 rounded-full flex items-center justify-center"><i
+                        class="fas fa-times"></i></button>
             </div>
             <form id="editBookForm">
                 <input type="hidden" id="editBookOriginalId">
@@ -213,24 +251,31 @@
                 <div class="space-y-4">
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1.5">Categoría (BST)</label>
-                        <input type="text" id="editBookCategory" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
+                        <input type="text" id="editBookCategory" required
+                            class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
                     </div>
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1.5">ID / ISBN (Clave AVL)</label>
-                        <input type="text" id="editBookId" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
+                        <input type="text" id="editBookId" required
+                            class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
                     </div>
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1.5">Título del Libro</label>
-                        <input type="text" id="editBookTitle" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
+                        <input type="text" id="editBookTitle" required
+                            class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
                     </div>
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1.5">Autor</label>
-                        <input type="text" id="editBookAuthor" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
+                        <input type="text" id="editBookAuthor" required
+                            class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
                     </div>
                 </div>
                 <div class="mt-8 flex justify-end gap-3">
-                    <button type="button" onclick="window.app.closeModal('editBookModal')" class="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-100 rounded-xl transition-colors">Cancelar</button>
-                    <button type="submit" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-medium shadow-md shadow-indigo-200 transition-colors">Actualizar Libro</button>
+                    <button type="button" onclick="window.app.closeModal('editBookModal')"
+                        class="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-100 rounded-xl transition-colors">Cancelar</button>
+                    <button type="submit"
+                        class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-medium shadow-md shadow-indigo-200 transition-colors">Actualizar
+                        Libro</button>
                 </div>
             </form>
         </div>
@@ -238,37 +283,49 @@
 
     <!-- Modal: Registrar Préstamo -->
     <div id="borrowModal" class="fixed inset-0 z-50 flex items-center justify-center hidden">
-        <div class="modal-overlay absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="window.app.closeModal('borrowModal')"></div>
-        <div class="modal-content relative bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 transform scale-95 opacity-0">
+        <div class="modal-overlay absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
+            onclick="window.app.closeModal('borrowModal')"></div>
+        <div
+            class="modal-content relative bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 transform scale-95 opacity-0">
             <div class="flex justify-between items-center mb-6">
                 <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
                     <i class="fas fa-book-open text-amber-500"></i> Registrar Préstamo
                 </h3>
-                <button onclick="window.app.closeModal('borrowModal')" class="text-slate-400 hover:text-slate-600 bg-slate-100 w-8 h-8 rounded-full flex items-center justify-center"><i class="fas fa-times"></i></button>
+                <button onclick="window.app.closeModal('borrowModal')"
+                    class="text-slate-400 hover:text-slate-600 bg-slate-100 w-8 h-8 rounded-full flex items-center justify-center"><i
+                        class="fas fa-times"></i></button>
             </div>
-            
+
             <div class="mb-6 p-4 bg-amber-50 border border-amber-100 rounded-xl text-amber-800 text-sm">
                 <p>Vas a prestar el libro: <strong id="borrowTitle" class="text-amber-900"></strong></p>
-                <span class="text-xs text-amber-600 font-mono block mt-1">Categoría: <span id="borrowCategory"></span></span>
+                <span class="text-xs text-amber-600 font-mono block mt-1">Categoría: <span
+                        id="borrowCategory"></span></span>
             </div>
 
             <form id="borrowForm">
                 <div class="space-y-4">
                     <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Fecha Límite de Préstamo</label>
-                        <input type="date" id="borrowDueDate" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none transition-all text-sm">
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Fecha Límite de
+                            Préstamo</label>
+                        <input type="date" id="borrowDueDate" required
+                            class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none transition-all text-sm">
                         <p id="borrowDueHint" class="mt-2 text-xs text-slate-500">Por defecto: 14 días desde hoy</p>
                     </div>
                     <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Seleccionar Usuario Destinatario (O(log n))</label>
-                        <select id="borrowUserSelect" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none transition-all text-sm">
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Seleccionar Usuario
+                            Destinatario (O(log n))</label>
+                        <select id="borrowUserSelect" required
+                            class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none transition-all text-sm">
                             <!-- Poblado dinámicamente por JS -->
                         </select>
                     </div>
                 </div>
                 <div class="mt-8 flex justify-end gap-3">
-                    <button type="button" onclick="window.app.closeModal('borrowModal')" class="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-100 rounded-xl transition-colors">Cancelar</button>
-                    <button type="submit" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-medium shadow-md shadow-amber-200 transition-colors">Confirmar Préstamo</button>
+                    <button type="button" onclick="window.app.closeModal('borrowModal')"
+                        class="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-100 rounded-xl transition-colors">Cancelar</button>
+                    <button type="submit"
+                        class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-medium shadow-md shadow-amber-200 transition-colors">Confirmar
+                        Préstamo</button>
                 </div>
             </form>
         </div>
@@ -276,47 +333,61 @@
 
     <!-- Modal: Devolver Libro -->
     <div id="returnModal" class="fixed inset-0 z-50 flex items-center justify-center hidden">
-        <div class="modal-overlay absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="window.app.closeModal('returnModal')"></div>
-        <div class="modal-content relative bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 transform scale-95 opacity-0">
+        <div class="modal-overlay absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
+            onclick="window.app.closeModal('returnModal')"></div>
+        <div
+            class="modal-content relative bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 transform scale-95 opacity-0">
             <div class="flex justify-between items-center mb-6">
                 <h3 class="text-xl font-bold text-emerald-700 flex items-center gap-2">
-                    <div class="bg-emerald-100 p-2 rounded-lg"><i class="fas fa-undo text-emerald-600"></i></div> 
+                    <div class="bg-emerald-100 p-2 rounded-lg"><i class="fas fa-undo text-emerald-600"></i></div>
                     Devolver Libro
                 </h3>
-                <button onclick="window.app.closeModal('returnModal')" class="text-slate-400 hover:text-slate-600 bg-slate-100 w-8 h-8 rounded-full flex items-center justify-center"><i class="fas fa-times"></i></button>
+                <button onclick="window.app.closeModal('returnModal')"
+                    class="text-slate-400 hover:text-slate-600 bg-slate-100 w-8 h-8 rounded-full flex items-center justify-center"><i
+                        class="fas fa-times"></i></button>
             </div>
             <form id="returnForm">
                 <div class="space-y-4">
                     <div class="flex gap-2 items-end">
                         <div class="flex-grow">
-                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">ID de Transacción (AVL Préstamos)</label>
-                            <input type="text" id="returnId" required placeholder="Ej: TRX-1" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all">
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">ID de Transacción (AVL
+                                Préstamos)</label>
+                            <input type="text" id="returnId" required placeholder="Ej: TRX-1"
+                                class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all">
                         </div>
-                        <button type="button" id="searchReturnBookBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-md transition-colors h-[46px]">
+                        <button type="button" id="searchReturnBookBtn"
+                            class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-md transition-colors h-[46px]">
                             Buscar (O(log n))
                         </button>
                     </div>
-                    
+
                     <!-- Confirmación visual de detalles de la transacción -->
-                    <div id="returnBookDetails" class="hidden space-y-3 p-4 bg-slate-50 rounded-xl border border-slate-200 transition-all duration-300">
+                    <div id="returnBookDetails"
+                        class="hidden space-y-3 p-4 bg-slate-50 rounded-xl border border-slate-200 transition-all duration-300">
                         <div>
-                            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Libro</span>
+                            <span
+                                class="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Libro</span>
                             <span id="returnConfirmTitle" class="text-slate-800 font-bold text-sm block"></span>
                         </div>
                         <div>
-                            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Prestado a</span>
+                            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Prestado
+                                a</span>
                             <span id="returnConfirmUser" class="text-indigo-600 font-bold text-sm block"></span>
                         </div>
                         <div>
-                            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Fecha Límite</span>
+                            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Fecha
+                                Límite</span>
                             <span id="returnConfirmDate" class="text-slate-700 text-sm block"></span>
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="mt-8 flex justify-end gap-3">
-                    <button type="button" onclick="window.app.closeModal('returnModal')" class="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-100 rounded-xl transition-colors">Cancelar</button>
-                    <button type="submit" id="confirmReturnBtn" disabled class="px-5 py-2.5 bg-slate-300 text-white rounded-xl font-medium cursor-not-allowed transition-colors">Confirmar Devolución</button>
+                    <button type="button" onclick="window.app.closeModal('returnModal')"
+                        class="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-100 rounded-xl transition-colors">Cancelar</button>
+                    <button type="submit" id="confirmReturnBtn" disabled
+                        class="px-5 py-2.5 bg-slate-300 text-white rounded-xl font-medium cursor-not-allowed transition-colors">Confirmar
+                        Devolución</button>
                 </div>
             </form>
         </div>
@@ -324,20 +395,25 @@
 
     <!-- Modal: Agregar Usuario -->
     <div id="addUserModal" class="fixed inset-0 z-50 flex items-center justify-center hidden">
-        <div class="modal-overlay absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="window.app.closeModal('addUserModal')"></div>
-        <div class="modal-content relative bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 transform scale-95 opacity-0">
+        <div class="modal-overlay absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
+            onclick="window.app.closeModal('addUserModal')"></div>
+        <div
+            class="modal-content relative bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 transform scale-95 opacity-0">
             <div class="flex justify-between items-center mb-6">
                 <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
                     <i class="fas fa-user-plus text-indigo-500"></i> Nuevo Usuario (AVL)
                 </h3>
-                <button onclick="window.app.closeModal('addUserModal')" class="text-slate-400 hover:text-slate-600 bg-slate-100 w-8 h-8 rounded-full flex items-center justify-center"><i class="fas fa-times"></i></button>
+                <button onclick="window.app.closeModal('addUserModal')"
+                    class="text-slate-400 hover:text-slate-600 bg-slate-100 w-8 h-8 rounded-full flex items-center justify-center"><i
+                        class="fas fa-times"></i></button>
             </div>
             <form id="addUserForm">
                 <div class="space-y-4">
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <label class="block text-sm font-semibold text-slate-700 mb-1.5">Tipo de Documento</label>
-                            <select id="addUserDocType" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all text-sm">
+                            <select id="addUserDocType" required
+                                class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all text-sm">
                                 <option value="CC">Cédula de Ciudadanía (CC)</option>
                                 <option value="TI">Tarjeta de Identidad (TI)</option>
                                 <option value="CE">Cédula de Extranjería (CE)</option>
@@ -346,17 +422,22 @@
                         </div>
                         <div>
                             <label class="block text-sm font-semibold text-slate-700 mb-1.5">Número de Documento</label>
-                            <input type="text" id="addUserDocNum" required placeholder="Ej: 1000234..." class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
+                            <input type="text" id="addUserDocNum" required placeholder="Ej: 1000234..."
+                                class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
                         </div>
                     </div>
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nombre Completo</label>
-                        <input type="text" id="addUserName" required placeholder="Nombre y apellido" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
+                        <input type="text" id="addUserName" required placeholder="Nombre y apellido"
+                            class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
                     </div>
                 </div>
                 <div class="mt-8 flex justify-end gap-3">
-                    <button type="button" onclick="window.app.closeModal('addUserModal')" class="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-100 rounded-xl transition-colors">Cancelar</button>
-                    <button type="submit" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-medium shadow-md shadow-indigo-200 transition-colors">Guardar Usuario</button>
+                    <button type="button" onclick="window.app.closeModal('addUserModal')"
+                        class="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-100 rounded-xl transition-colors">Cancelar</button>
+                    <button type="submit"
+                        class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-medium shadow-md shadow-indigo-200 transition-colors">Guardar
+                        Usuario</button>
                 </div>
             </form>
         </div>
@@ -364,25 +445,32 @@
 
     <!-- Modal: Editar Usuario -->
     <div id="editUserModal" class="fixed inset-0 z-50 flex items-center justify-center hidden">
-        <div class="modal-overlay absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="window.app.closeModal('editUserModal')"></div>
-        <div class="modal-content relative bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 transform scale-95 opacity-0">
+        <div class="modal-overlay absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
+            onclick="window.app.closeModal('editUserModal')"></div>
+        <div
+            class="modal-content relative bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 transform scale-95 opacity-0">
             <div class="flex justify-between items-center mb-6">
                 <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
                     <i class="fas fa-pen text-indigo-500"></i> Editar Usuario
                 </h3>
-                <button onclick="window.app.closeModal('editUserModal')" class="text-slate-400 hover:text-slate-600 bg-slate-100 w-8 h-8 rounded-full flex items-center justify-center"><i class="fas fa-times"></i></button>
+                <button onclick="window.app.closeModal('editUserModal')"
+                    class="text-slate-400 hover:text-slate-600 bg-slate-100 w-8 h-8 rounded-full flex items-center justify-center"><i
+                        class="fas fa-times"></i></button>
             </div>
             <form id="editUserForm">
                 <input type="hidden" id="editUserOriginalId">
                 <div class="space-y-4">
                     <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">ID del Sistema (Clave AVL)</label>
-                        <input type="text" id="editUserId" required disabled class="w-full px-4 py-2.5 bg-slate-100 text-slate-500 border border-slate-200 rounded-xl outline-none cursor-not-allowed">
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">ID del Sistema (Clave
+                            AVL)</label>
+                        <input type="text" id="editUserId" required disabled
+                            class="w-full px-4 py-2.5 bg-slate-100 text-slate-500 border border-slate-200 rounded-xl outline-none cursor-not-allowed">
                     </div>
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <label class="block text-sm font-semibold text-slate-700 mb-1.5">Tipo de Documento</label>
-                            <select id="editUserDocType" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all text-sm">
+                            <select id="editUserDocType" required
+                                class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all text-sm">
                                 <option value="CC">Cédula de Ciudadanía (CC)</option>
                                 <option value="TI">Tarjeta de Identidad (TI)</option>
                                 <option value="CE">Cédula de Extranjería (CE)</option>
@@ -391,17 +479,22 @@
                         </div>
                         <div>
                             <label class="block text-sm font-semibold text-slate-700 mb-1.5">Número de Documento</label>
-                            <input type="text" id="editUserDocNum" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
+                            <input type="text" id="editUserDocNum" required
+                                class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
                         </div>
                     </div>
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nombre Completo</label>
-                        <input type="text" id="editUserName" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
+                        <input type="text" id="editUserName" required
+                            class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
                     </div>
                 </div>
                 <div class="mt-8 flex justify-end gap-3">
-                    <button type="button" onclick="window.app.closeModal('editUserModal')" class="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-100 rounded-xl transition-colors">Cancelar</button>
-                    <button type="submit" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-medium shadow-md shadow-indigo-200 transition-colors">Actualizar Usuario</button>
+                    <button type="button" onclick="window.app.closeModal('editUserModal')"
+                        class="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-100 rounded-xl transition-colors">Cancelar</button>
+                    <button type="submit"
+                        class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-medium shadow-md shadow-indigo-200 transition-colors">Actualizar
+                        Usuario</button>
                 </div>
             </form>
         </div>
@@ -413,4 +506,5 @@
     <!-- Application Script (ES Module) -->
     <script type="module" src="js/app.js"></script>
 </body>
+
 </html>

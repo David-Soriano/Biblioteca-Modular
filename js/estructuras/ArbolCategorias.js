@@ -37,7 +37,7 @@ export class ArbolCategorias {
         let actual = this.raiz;
         while (true) {
             const comp = categoriaNormalizada.localeCompare(actual.nombreCategoria, undefined, { sensitivity: 'base' });
-            
+
             if (comp < 0) {
                 if (actual.izq === null) {
                     actual.izq = nuevoNodo;

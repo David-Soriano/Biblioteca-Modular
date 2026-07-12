@@ -17,12 +17,12 @@ export class SistemaBiblioteca {
     registrarLibro(nombreCategoria, libroData) {
         // Buscar la categoría en el BST. Si no existe, crear el nodo en el BST.
         const nodoCategoria = this.categoriasBST.insertarCategoria(nombreCategoria);
-        
+
         // Ir al árbol AVL de esa categoría e insertar el libro
         const libroId = libroData.id;
-        
+
         const nodoLibroExistente = nodoCategoria.arbolLibros.buscar(libroId);
-        
+
         if (nodoLibroExistente) {
             // Si ya existe, sumar al stock
             if (nodoLibroExistente.datos.stock !== undefined) {
@@ -47,12 +47,12 @@ export class SistemaBiblioteca {
     // Registrar Usuario
     registrarUsuario(usuarioData) {
         const usuarioId = usuarioData.id;
-        
+
         // Buscar si ya existe
         if (this.usuariosAVL.buscar(usuarioId)) {
             throw new Error(`Usuario con ID ${usuarioId} ya registrado.`);
         }
-        
+
         // Insertar el nodo en el AVL de Usuarios
         if (!usuarioData.librosPrestados) {
             usuarioData.librosPrestados = [];
@@ -90,7 +90,7 @@ export class SistemaBiblioteca {
         // Crear un nuevo nodo en el AVL de Préstamos que apunte a las direcciones de memoria
         const transaccionId = `TRX-${this.prestamoIdCounter++}`;
         const fechaPrestamo = new Date().toISOString();
-        
+
         const limite = fechaLimiteInput
             ? this.parsearFechaInput(fechaLimiteInput)
             : new Date();
@@ -182,7 +182,7 @@ export class SistemaBiblioteca {
     obtenerTodosLosUsuarios() {
         return this.usuariosAVL.inorder();
     }
-    
+
     // --- NUEVOS MÉTODOS UX (Fase 2) ---
     obtenerTodosLosPrestamos() {
         return this.prestamosAVL.inorder();
@@ -191,7 +191,7 @@ export class SistemaBiblioteca {
     editarLibro(categoriaOriginal, idOriginal, nuevosDatos) {
         const nodoCategoria = this.categoriasBST.buscarCategoria(categoriaOriginal);
         if (!nodoCategoria) throw new Error("Categoría original no encontrada");
-        
+
         const nodoLibro = nodoCategoria.arbolLibros.buscar(idOriginal);
         if (!nodoLibro) throw new Error("Libro no encontrado");
 
@@ -200,7 +200,7 @@ export class SistemaBiblioteca {
             const stockActual = nodoLibro.datos.stock;
             // Eliminar del AVL actual
             nodoCategoria.arbolLibros.eliminar(idOriginal);
-            
+
             // Reinsertar en la nueva categoría/ID (preservando stock)
             nuevosDatos.stock = stockActual;
             this.registrarLibro(nuevosDatos.categoria, nuevosDatos);
@@ -223,13 +223,13 @@ export class SistemaBiblioteca {
             }
             // Eliminar del AVL
             this.usuariosAVL.eliminar(idOriginal);
-            
+
             // Reinsertar preservando la misma referencia en memoria de los datos
             nodoUsuario.datos.id = nuevosDatos.id;
             nodoUsuario.datos.nombre = nuevosDatos.nombre;
             nodoUsuario.datos.tipoDocumento = nuevosDatos.tipoDocumento;
             nodoUsuario.datos.numeroDocumento = nuevosDatos.numeroDocumento;
-            
+
             this.usuariosAVL.insertar(nuevosDatos.id, nodoUsuario.datos);
         } else {
             // Actualización in-place
@@ -239,21 +239,21 @@ export class SistemaBiblioteca {
         }
         return { success: true };
     }
-    
+
     // Método helper si el usuario no sabe la categoría del libro
     buscarLibroGlobal(criterio) {
         const categorias = this.obtenerTodoElCatalogo();
         const resultados = [];
         const query = criterio.toLowerCase().trim();
-        
+
         categorias.forEach(cat => {
             if (cat.nombreCategoria.toLowerCase().includes(query)) {
                 // Si coincide la categoría, metemos todos sus libros
                 resultados.push(...cat.libros);
             } else {
                 cat.libros.forEach(libro => {
-                    if (libro.title.toLowerCase().includes(query) || 
-                        libro.author.toLowerCase().includes(query) || 
+                    if (libro.title.toLowerCase().includes(query) ||
+                        libro.author.toLowerCase().includes(query) ||
                         libro.id.toLowerCase().includes(query)) {
                         resultados.push(libro);
                     }

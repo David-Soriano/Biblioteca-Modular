@@ -23,9 +23,9 @@ const dummyData = [
 
 // Poblar los árboles con libros (O(log n))
 dummyData.forEach((book) => {
-    backend.registrarLibro(book.categoria, { 
-        id: book.id, 
-        title: book.title, 
+    backend.registrarLibro(book.categoria, {
+        id: book.id,
+        title: book.title,
         author: book.author,
         stock: 1
     });
@@ -45,7 +45,7 @@ backend.realizarPrestamo('USR-101', 'Novela', '101');
  * @returns {Promise<Array>}
  */
 export const getCatalogo = async () => {
-    return new Promise(resolve => setTimeout(() => resolve(backend.obtenerTodoElCatalogo()), 100)); 
+    return new Promise(resolve => setTimeout(() => resolve(backend.obtenerTodoElCatalogo()), 100));
 };
 
 /**
@@ -130,11 +130,11 @@ export const agregarUsuario = async (usuario) => {
                 if (!usuario.nombre || !usuario.tipoDocumento || !usuario.numeroDocumento) {
                     return reject(new Error("Nombre, Tipo de Documento y Número de Documento son obligatorios."));
                 }
-                const newId = `USR-${Math.floor(Math.random()*10000) + 200}`;
+                const newId = `USR-${Math.floor(Math.random() * 10000) + 200}`;
                 usuario.id = newId;
                 const result = backend.registrarUsuario(usuario);
                 resolve(result);
-            } catch(err) {
+            } catch (err) {
                 reject(err);
             }
         }, 150);
@@ -167,7 +167,7 @@ export const devolverLibro = async (transaccionId) => {
             try {
                 const result = backend.devolverLibro(transaccionId);
                 resolve(result);
-            } catch(err) {
+            } catch (err) {
                 reject(err);
             }
         }, 150);
@@ -190,7 +190,7 @@ export const editarLibro = async (categoriaOriginal, idOriginal, nuevosDatos) =>
             try {
                 const result = backend.editarLibro(categoriaOriginal, idOriginal, nuevosDatos);
                 resolve(result);
-            } catch(err) {
+            } catch (err) {
                 reject(err);
             }
         }, 150);
@@ -206,7 +206,7 @@ export const editarUsuario = async (idOriginal, nuevosDatos) => {
             try {
                 const result = backend.editarUsuario(idOriginal, nuevosDatos);
                 resolve(result);
-            } catch(err) {
+            } catch (err) {
                 reject(err);
             }
         }, 150);
