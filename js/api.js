@@ -195,3 +195,10 @@ export const editarUsuario = async (idOriginal, nuevosDatos) => {
         }, 150);
     });
 };
+
+/**
+ * Obtiene la estructura interna de los árboles para visualización.
+ */
+export const obtenerEstructuraArboles = async () => {
+    return new Promise(resolve => setTimeout(() => resolve(backend.obtenerEstructuraArboles()), 100));
+};

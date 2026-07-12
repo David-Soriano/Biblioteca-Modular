@@ -16,7 +16,8 @@ import {
     editarUsuario, 
     buscarTransaccionPrestamo, 
     devolverLibro,
-    obtenerTodosLosPrestamos
+    obtenerTodosLosPrestamos,
+    obtenerEstructuraArboles
 } from './api.js';
 
 class LibraryApp {
@@ -207,7 +208,7 @@ class LibraryApp {
                 
                 // Botones extra: Añadir Stock y Editar
                 const actionButtons = `
-                    <div class="absolute top-3 right-3 flex gap-1 z-10">
+                    <div class="flex gap-1">
                         <button onclick="window.app.openEditBookModal('${categoria.nombreCategoria}', '${book.id}')" title="Editar Libro" class="w-7 h-7 bg-white text-slate-400 hover:text-indigo-600 rounded-full flex items-center justify-center shadow-sm border border-slate-200 hover:border-indigo-300 transition-colors">
                             <i class="fas fa-pen text-[10px]"></i>
                         </button>
@@ -218,20 +219,20 @@ class LibraryApp {
                 `;
                 
                 slotEl.innerHTML = `
-                    ${actionButtons}
-                    <div class="p-5 flex-grow flex flex-col justify-between pt-8">
+                    <div class="p-5 flex-grow flex flex-col justify-between">
                         <div>
-                            <div class="flex justify-between items-start gap-2 mb-2">
-                                <span class="text-[10px] font-bold tracking-wider text-slate-400 uppercase font-mono">${book.id}</span>
+                            <div class="flex justify-between items-center gap-2 mb-3">
                                 <span class="text-[10px] font-mono text-white ${isOutOfStock ? 'bg-slate-400' : 'bg-emerald-500'} px-2 py-0.5 rounded-full font-semibold">Stock: ${book.stock}</span>
+                                ${actionButtons}
                             </div>
                             <h4 class="font-bold text-slate-800 leading-snug mb-1 line-clamp-2 text-base pr-4">${book.title}</h4>
                             <p class="text-xs text-slate-500 flex items-center gap-1.5"><i class="fas fa-feather text-slate-350"></i><span class="line-clamp-1">${book.author}</span></p>
+                            <span class="text-[10px] font-bold tracking-wider text-slate-400 uppercase font-mono mt-2 block">ID: ${book.id}</span>
                         </div>
                         <div class="mt-4">
                             ${isOutOfStock 
                                 ? `<button disabled class="w-full py-2.5 bg-slate-200 text-slate-500 text-xs font-bold rounded-xl cursor-not-allowed">Sin Stock</button>`
-                                : `<button onclick="window.app.openBorrowModal('${categoria.nombreCategoria}', '${book.id}', '${book.title.replace(/'/g, "\\'")}')" class="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl shadow-sm hover:shadow-md transition-all flex justify-center items-center gap-2 group">
+                                : `<button onclick="window.app.openBorrowModal('${categoria.nombreCategoria}', '${book.id}')" class="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl shadow-sm hover:shadow-md transition-all flex justify-center items-center gap-2 group">
                                     <i class="fas fa-book-reader group-hover:scale-110 transition-transform"></i> Prestar Libro
                                    </button>`
                             }
@@ -430,45 +431,59 @@ class LibraryApp {
     // ==========================================
     // DIAGRAMA DE ESTRUCTURAS (BONUS)
     // ==========================================
-    renderDiagram(tipo) {
-        this.diagramContainer.innerHTML = '';
-        if (tipo === 'categorias') {
-            // Render BST Categorías
-            if(this.currentCatalogo.length === 0) {
-                this.diagramContainer.innerHTML = '<p class="text-slate-400">Árbol vacío</p>';
-                return;
+    async renderDiagram(tipo) {
+        this.diagramContainer.innerHTML = '<div class="text-slate-400 p-8"><i class="fas fa-circle-notch fa-spin mr-2"></i> Dibujando árbol...</div>';
+        try {
+            const estructuras = await obtenerEstructuraArboles();
+            let treeHtml = '';
+            if (tipo === 'categorias') {
+                treeHtml = estructuras.categoriasBST ? `<ul>${this.buildBSTHtml(estructuras.categoriasBST)}</ul>` : '<p class="text-slate-400">Árbol vacío</p>';
+            } else {
+                treeHtml = estructuras.usuariosAVL ? `<ul>${this.buildAVLHtml(estructuras.usuariosAVL)}</ul>` : '<p class="text-slate-400">Árbol vacío</p>';
             }
-            
-            // Reconstruir una estructura de árbol simple para renderizar
-            // En una app real, traeríamos la estructura del árbol desde el backend.
-            // Para fines de este bonus interactivo simularemos el renderizado jerárquico.
-            this.diagramContainer.innerHTML = `
-                <div class="text-center w-full max-w-2xl text-slate-500 text-sm font-medium border border-dashed border-slate-300 p-6 rounded-xl bg-white">
-                    <i class="fas fa-sitemap text-3xl mb-3 text-indigo-300 block"></i>
-                    [Árbol Binario de Búsqueda de Categorías]<br><br>
-                    (Raíz) ${this.currentCatalogo.length > 0 ? this.currentCatalogo[0].nombreCategoria : ''}<br>
-                    <div class="flex justify-center gap-12 mt-4 text-xs">
-                        <div>
-                           <i class="fas fa-arrow-down-left text-slate-300"></i><br> Nodos Menores (Izq)
-                        </div>
-                        <div>
-                           <br> Nodos Mayores (Der) <i class="fas fa-arrow-down-right text-slate-300"></i>
-                        </div>
-                    </div>
-                    <div class="mt-4 text-xs text-slate-400 italic">Cada categoría contiene en su interior un Árbol AVL apuntando a los libros.</div>
-                </div>
-            `;
-        } else {
-            // Render AVL Usuarios
-            this.diagramContainer.innerHTML = `
-                <div class="text-center w-full max-w-2xl text-slate-500 text-sm font-medium border border-dashed border-slate-300 p-6 rounded-xl bg-white">
-                    <i class="fas fa-balance-scale text-3xl mb-3 text-emerald-300 block"></i>
-                    [Árbol AVL de Usuarios]<br><br>
-                    Los ${this.currentUsers.length} usuarios están ordenados por ID de forma balanceada.<br>
-                    <div class="mt-4 text-xs text-emerald-500 font-semibold bg-emerald-50 inline-block px-3 py-1 rounded">O(log n) garantizado en Búsqueda, Inserción y Eliminación</div>
-                </div>
-            `;
+            this.diagramContainer.innerHTML = `<div class="tree-container"><div class="tree">${treeHtml}</div></div>`;
+        } catch(e) {
+            this.diagramContainer.innerHTML = `<div class="text-rose-500 p-8">Error renderizando: ${e.message}</div>`;
         }
+    }
+
+    buildBSTHtml(node) {
+        if (!node) return '<li><div class="node-card border-dashed text-slate-300 border-slate-200">NIL</div></li>';
+        let html = `<li>`;
+        html += `<div class="node-card root-node shadow-md">
+                    <div class="text-[10px] text-slate-400 uppercase">Categoría</div>
+                    <div class="font-bold">${node.nombreCategoria}</div>
+                 </div>`;
+        if (node.izquierdo || node.derecho) {
+            html += `<ul>`;
+            html += this.buildBSTHtml(node.izquierdo);
+            html += this.buildBSTHtml(node.derecho);
+            html += `</ul>`;
+        }
+        html += `</li>`;
+        return html;
+    }
+
+    buildAVLHtml(node) {
+        if (!node) return '<li><div class="node-card border-dashed text-slate-300 border-slate-200">NIL</div></li>';
+        const altIzq = node.izquierdo ? node.izquierdo.altura : 0;
+        const altDer = node.derecho ? node.derecho.altura : 0;
+        const bf = altIzq - altDer;
+        
+        let html = `<li>`;
+        html += `<div class="node-card shadow-md">
+                    <div class="font-bold text-indigo-700">${node.id}</div>
+                    <div class="text-[10px] text-slate-500 truncate max-w-[100px]" title="${node.datos?.nombre || ''}">${node.datos?.nombre || ''}</div>
+                    <div class="text-[9px] mt-1 bg-slate-100 rounded px-1 flex justify-between gap-2"><span>BF: ${bf}</span><span>Alt: ${node.altura}</span></div>
+                 </div>`;
+        if (node.izquierdo || node.derecho) {
+            html += `<ul>`;
+            html += this.buildAVLHtml(node.izquierdo);
+            html += this.buildAVLHtml(node.derecho);
+            html += `</ul>`;
+        }
+        html += `</li>`;
+        return html;
     }
 
 
@@ -605,27 +620,36 @@ class LibraryApp {
         }
     }
 
-    async openBorrowModal(categoria, libroId, libroTitle) {
+    async openBorrowModal(categoria, libroId) {
+        let libroTitle = '';
+        this.currentCatalogo.forEach(cat => {
+            if(cat.nombreCategoria === categoria) {
+                const found = cat.libros.find(l => l.id === libroId);
+                if(found) libroTitle = found.title;
+            }
+        });
+        
         this.selectedCategory = categoria;
         this.selectedBookId = libroId;
         
         document.getElementById('borrowTitle').innerText = libroTitle;
         document.getElementById('borrowCategory').innerText = categoria;
         
-        this.borrowUserSelect.innerHTML = '';
+        const borrowUserSelect = document.getElementById('borrowUserSelect');
+        borrowUserSelect.innerHTML = '';
         try {
             const usersList = await getUsers();
             if (usersList.length === 0) {
                 const opt = document.createElement('option');
                 opt.value = '';
                 opt.innerText = '-- Registra un usuario primero --';
-                this.borrowUserSelect.appendChild(opt);
+                borrowUserSelect.appendChild(opt);
             } else {
                 usersList.forEach(user => {
                     const opt = document.createElement('option');
                     opt.value = user.id;
                     opt.innerText = `${user.nombre} (ID: ${user.id})`;
-                    this.borrowUserSelect.appendChild(opt);
+                    borrowUserSelect.appendChild(opt);
                 });
             }
         } catch (error) {
@@ -637,7 +661,8 @@ class LibraryApp {
 
     async handleBorrowConfirm(e) {
         e.preventDefault();
-        const userId = this.borrowUserSelect.value;
+        const borrowUserSelect = document.getElementById('borrowUserSelect');
+        const userId = borrowUserSelect.value;
         if (!userId) {
             this.showToast('Selecciona un usuario válido.', 'error');
             return;

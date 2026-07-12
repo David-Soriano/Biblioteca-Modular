@@ -149,6 +149,14 @@ export class SistemaBiblioteca {
         return this.usuariosAVL.inorder();
     }
     
+    // Para renderizar el diagrama interactivo del bonus
+    obtenerEstructuraArboles() {
+        return {
+            categoriasBST: this.categoriasBST.raiz,
+            usuariosAVL: this.usuariosAVL.raiz
+        };
+    }
+    
     // --- NUEVOS MÉTODOS UX (Fase 2) ---
     obtenerTodosLosPrestamos() {
         return this.prestamosAVL.inorder();
