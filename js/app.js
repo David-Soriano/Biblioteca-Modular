@@ -8,6 +8,7 @@
 import { 
     getCatalogo, 
     agregarLibro,
+    agregarCategoria,
     editarLibro, 
     prestarLibro, 
     buscarLibro, 
@@ -16,8 +17,7 @@ import {
     editarUsuario, 
     buscarTransaccionPrestamo, 
     devolverLibro,
-    obtenerTodosLosPrestamos,
-    obtenerEstructuraArboles
+    obtenerTodosLosPrestamos
 } from './api.js';
 
 class LibraryApp {
@@ -26,22 +26,19 @@ class LibraryApp {
         this.shelfContainer = document.getElementById('shelfContainer');
         this.usersContainer = document.getElementById('usersContainer');
         this.loansTableBody = document.getElementById('loansTableBody');
-        this.diagramContainer = document.getElementById('diagramContainer');
         this.searchInput = document.getElementById('searchInput');
         
         // Elementos del DOM - Vistas
         this.views = {
             shelf: document.getElementById('shelfView'),
             users: document.getElementById('usersView'),
-            loans: document.getElementById('loansView'),
-            diagram: document.getElementById('diagramView')
+            loans: document.getElementById('loansView')
         };
         
         this.navBtns = {
             shelf: document.getElementById('navShelfBtn'),
             users: document.getElementById('navUsersBtn'),
-            loans: document.getElementById('navLoansBtn'),
-            diagram: document.getElementById('navDiagramBtn')
+            loans: document.getElementById('navLoansBtn')
         };
         
         // Estado local de la UI
@@ -83,6 +80,7 @@ class LibraryApp {
         
         // Listeners de Formularios de los Modales
         document.getElementById('addForm').addEventListener('submit', (e) => this.handleAddSubmit(e));
+        document.getElementById('addCategoryForm').addEventListener('submit', (e) => this.handleAddCategorySubmit(e));
         document.getElementById('editBookForm').addEventListener('submit', (e) => this.handleEditBookSubmit(e));
         document.getElementById('borrowForm').addEventListener('submit', (e) => this.handleBorrowConfirm(e));
         document.getElementById('returnForm').addEventListener('submit', (e) => this.handleReturnSubmit(e));
@@ -91,6 +89,12 @@ class LibraryApp {
         
         // Listener botón buscar en devolución
         document.getElementById('searchReturnBookBtn').addEventListener('click', () => this.handleSearchReturnBook());
+
+        const dueDateInput = document.getElementById('borrowDueDate');
+        if (dueDateInput) {
+            dueDateInput.addEventListener('change', () => this.updateBorrowDueHint());
+            dueDateInput.addEventListener('input', () => this.updateBorrowDueHint());
+        }
         
         // Exponer la instancia globalmente para los eventos 'onclick' en el HTML
         window.app = this;
@@ -116,7 +120,6 @@ class LibraryApp {
         if (viewId === 'shelf') this.loadCatalogo();
         else if (viewId === 'users') this.loadUsers();
         else if (viewId === 'loans') this.loadLoans();
-        else if (viewId === 'diagram') this.renderDiagram('categorias');
     }
 
     /** Carga la información del catálogo */
@@ -124,6 +127,7 @@ class LibraryApp {
         try {
             this.currentCatalogo = await getCatalogo();
             this.renderCatalogo(this.currentCatalogo);
+            this.populateCategorySelect();
         } catch (error) {
             console.error(error);
         }
@@ -165,7 +169,7 @@ class LibraryApp {
             return;
         }
 
-        catalogo.forEach((categoria, catIdx) => {
+        catalogo.forEach((categoria) => {
             const section = document.createElement('div');
             section.className = "mb-4 bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden";
             
@@ -196,7 +200,13 @@ class LibraryApp {
             const grid = document.createElement('div');
             grid.className = "shelf-grid";
 
-            categoria.libros.forEach(book => {
+            if (!categoria.libros || categoria.libros.length === 0) {
+                const emptyState = document.createElement('div');
+                emptyState.className = 'w-full rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-center text-sm text-slate-500';
+                emptyState.innerHTML = '<i class="fas fa-book-open mr-2 text-slate-300"></i> Sin libros registrados';
+                grid.appendChild(emptyState);
+            } else {
+                categoria.libros.forEach(book => {
                 const slotEl = document.createElement('div');
                 const isOutOfStock = book.stock === 0;
                 
@@ -239,12 +249,39 @@ class LibraryApp {
                         </div>
                     </div>
                 `;
-                grid.appendChild(slotEl);
-            });
+                    grid.appendChild(slotEl);
+                });
+            }
             
             gridWrapper.appendChild(grid);
             section.appendChild(gridWrapper);
             this.shelfContainer.appendChild(section);
+        });
+    }
+
+    populateCategorySelect() {
+        const select = document.getElementById('addCategory');
+        if (!select) return;
+
+        const currentValue = select.value;
+        select.innerHTML = '';
+
+        if (!this.currentCatalogo || this.currentCatalogo.length === 0) {
+            const opt = document.createElement('option');
+            opt.value = '';
+            opt.textContent = 'No hay categorías aún';
+            select.appendChild(opt);
+            return;
+        }
+
+        this.currentCatalogo.forEach(categoria => {
+            const opt = document.createElement('option');
+            opt.value = categoria.nombreCategoria;
+            opt.textContent = categoria.nombreCategoria;
+            if (currentValue === categoria.nombreCategoria) {
+                opt.selected = true;
+            }
+            select.appendChild(opt);
         });
     }
 
@@ -378,7 +415,10 @@ class LibraryApp {
                     <div class="text-xs text-slate-400">${loan.refUsuario.tipoDocumento}: ${loan.refUsuario.numeroDocumento}</div>
                 </td>
                 <td class="px-6 py-4">
-                    <span class="text-xs text-slate-500"><i class="far fa-calendar-alt mr-1"></i>${new Date(loan.fechaLimite).toLocaleDateString()}</span>
+                    <span class="text-xs text-slate-500"><i class="far fa-calendar-alt mr-1"></i>${this.formatDate(loan.fechaPrestamo)}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="text-xs text-slate-500"><i class="far fa-calendar-alt mr-1"></i>${this.formatDate(loan.fechaLimite)}</span>
                 </td>
                 <td class="px-6 py-4 text-center">
                     <button data-prestamo-id="${loan.idPrestamo}" onclick="window.app.quickReturn('${loan.idPrestamo}')" class="px-3 py-1.5 bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white rounded-lg text-xs font-semibold transition-colors border border-emerald-200 hover:border-transparent">
@@ -388,6 +428,52 @@ class LibraryApp {
             `;
             this.loansTableBody.appendChild(tr);
         });
+    }
+
+    formatDate(dateValue) {
+        if (!dateValue) return '—';
+        return new Date(dateValue).toLocaleDateString('es-ES', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric'
+        });
+    }
+
+    getDaysLabel(startDate, endDate) {
+        const start = new Date(startDate);
+        const end = new Date(endDate);
+        start.setHours(0, 0, 0, 0);
+        end.setHours(0, 0, 0, 0);
+
+        const diffDays = Math.round((end - start) / (1000 * 60 * 60 * 24));
+
+        if (diffDays >= 1 && diffDays <= 4) {
+            return `${diffDays} día${diffDays === 1 ? '' : 's'} desde hoy (${this.formatDate(end)})`;
+        }
+
+        return `${diffDays} días desde hoy (${this.formatDate(end)})`;
+    }
+
+    updateBorrowDueHint() {
+        const dueDateInput = document.getElementById('borrowDueDate');
+        const dueHint = document.getElementById('borrowDueHint');
+        if (!dueDateInput || !dueHint) return;
+
+        const rawValue = dueDateInput.value;
+        if (!rawValue) {
+            const today = new Date();
+            const defaultDueDate = new Date(today);
+            defaultDueDate.setDate(defaultDueDate.getDate() + 14);
+            dueDateInput.value = defaultDueDate.toISOString().split('T')[0];
+            dueHint.textContent = `Por defecto: ${this.getDaysLabel(today, defaultDueDate)}`;
+            return;
+        }
+
+        const [year, month, day] = rawValue.split('-').map(Number);
+        const selectedDate = new Date(year, month - 1, day);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        dueHint.textContent = this.getDaysLabel(today, selectedDate);
     }
 
     /** Devuelve un libro rápidamente usando el dataset ID de transacción */
@@ -429,65 +515,6 @@ class LibraryApp {
     }
 
     // ==========================================
-    // DIAGRAMA DE ESTRUCTURAS (BONUS)
-    // ==========================================
-    async renderDiagram(tipo) {
-        this.diagramContainer.innerHTML = '<div class="text-slate-400 p-8"><i class="fas fa-circle-notch fa-spin mr-2"></i> Dibujando árbol...</div>';
-        try {
-            const estructuras = await obtenerEstructuraArboles();
-            let treeHtml = '';
-            if (tipo === 'categorias') {
-                treeHtml = estructuras.categoriasBST ? `<ul>${this.buildBSTHtml(estructuras.categoriasBST)}</ul>` : '<p class="text-slate-400">Árbol vacío</p>';
-            } else {
-                treeHtml = estructuras.usuariosAVL ? `<ul>${this.buildAVLHtml(estructuras.usuariosAVL)}</ul>` : '<p class="text-slate-400">Árbol vacío</p>';
-            }
-            this.diagramContainer.innerHTML = `<div class="tree-container"><div class="tree">${treeHtml}</div></div>`;
-        } catch(e) {
-            this.diagramContainer.innerHTML = `<div class="text-rose-500 p-8">Error renderizando: ${e.message}</div>`;
-        }
-    }
-
-    buildBSTHtml(node) {
-        if (!node) return '<li><div class="node-card border-dashed text-slate-300 border-slate-200">NIL</div></li>';
-        let html = `<li>`;
-        html += `<div class="node-card root-node shadow-md">
-                    <div class="text-[10px] text-slate-400 uppercase">Categoría</div>
-                    <div class="font-bold">${node.nombreCategoria}</div>
-                 </div>`;
-        if (node.izquierdo || node.derecho) {
-            html += `<ul>`;
-            html += this.buildBSTHtml(node.izquierdo);
-            html += this.buildBSTHtml(node.derecho);
-            html += `</ul>`;
-        }
-        html += `</li>`;
-        return html;
-    }
-
-    buildAVLHtml(node) {
-        if (!node) return '<li><div class="node-card border-dashed text-slate-300 border-slate-200">NIL</div></li>';
-        const altIzq = node.izquierdo ? node.izquierdo.altura : 0;
-        const altDer = node.derecho ? node.derecho.altura : 0;
-        const bf = altIzq - altDer;
-        
-        let html = `<li>`;
-        html += `<div class="node-card shadow-md">
-                    <div class="font-bold text-indigo-700">${node.id}</div>
-                    <div class="text-[10px] text-slate-500 truncate max-w-[100px]" title="${node.datos?.nombre || ''}">${node.datos?.nombre || ''}</div>
-                    <div class="text-[9px] mt-1 bg-slate-100 rounded px-1 flex justify-between gap-2"><span>BF: ${bf}</span><span>Alt: ${node.altura}</span></div>
-                 </div>`;
-        if (node.izquierdo || node.derecho) {
-            html += `<ul>`;
-            html += this.buildAVLHtml(node.izquierdo);
-            html += this.buildAVLHtml(node.derecho);
-            html += `</ul>`;
-        }
-        html += `</li>`;
-        return html;
-    }
-
-
-    // ==========================================
     // CONTROLADOR DE MODALES
     // ==========================================
     
@@ -511,7 +538,7 @@ class LibraryApp {
         
         setTimeout(() => {
             modal.classList.add('hidden');
-            if(modalId === 'addModal' || modalId === 'returnModal' || modalId === 'borrowModal' || modalId === 'addUserModal') {
+            if(modalId === 'addModal' || modalId === 'addCategoryModal' || modalId === 'returnModal' || modalId === 'borrowModal' || modalId === 'addUserModal') {
                 modal.querySelector('form')?.reset();
             }
         }, 300);
@@ -522,6 +549,22 @@ class LibraryApp {
     // ==========================================
 
     openAddModal() { this.openModal('addModal'); }
+
+    openAddCategoryModal() { this.openModal('addCategoryModal'); }
+
+    async handleAddCategorySubmit(e) {
+        e.preventDefault();
+        const nombre = document.getElementById('addCategoryName').value.trim();
+
+        try {
+            const res = await agregarCategoria(nombre);
+            this.showToast(res.message, 'success');
+            this.closeModal('addCategoryModal');
+            await this.loadData();
+        } catch (error) {
+            this.showToast(error.message, 'error');
+        }
+    }
 
     async handleAddSubmit(e) {
         e.preventDefault();
@@ -634,6 +677,15 @@ class LibraryApp {
         
         document.getElementById('borrowTitle').innerText = libroTitle;
         document.getElementById('borrowCategory').innerText = categoria;
+
+        const dueDateInput = document.getElementById('borrowDueDate');
+        const dueHint = document.getElementById('borrowDueHint');
+        const today = new Date();
+        const defaultDueDate = new Date(today);
+        defaultDueDate.setDate(defaultDueDate.getDate() + 14);
+        dueDateInput.min = today.toISOString().split('T')[0];
+        dueDateInput.value = defaultDueDate.toISOString().split('T')[0];
+        this.updateBorrowDueHint();
         
         const borrowUserSelect = document.getElementById('borrowUserSelect');
         borrowUserSelect.innerHTML = '';
@@ -662,6 +714,7 @@ class LibraryApp {
     async handleBorrowConfirm(e) {
         e.preventDefault();
         const borrowUserSelect = document.getElementById('borrowUserSelect');
+        const dueDateInput = document.getElementById('borrowDueDate');
         const userId = borrowUserSelect.value;
         if (!userId) {
             this.showToast('Selecciona un usuario válido.', 'error');
@@ -669,7 +722,7 @@ class LibraryApp {
         }
         
         try {
-            const res = await prestarLibro(userId, this.selectedCategory, this.selectedBookId);
+            const res = await prestarLibro(userId, this.selectedCategory, this.selectedBookId, dueDateInput.value);
             this.showToast(`Préstamo exitoso. TRX: ${res.transaccionId}`, 'success');
             this.closeModal('borrowModal');
             await this.loadData();

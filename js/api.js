@@ -67,13 +67,30 @@ export const agregarLibro = async (categoria, libro) => {
 };
 
 /**
- * Realiza un préstamo vinculando Usuario y Libro mediante punteros en un AVL de Transacciones.
+ * Agrega una nueva categoría al BST.
+ * @param {string} nombreCategoria Nombre de la categoría.
  */
-export const prestarLibro = async (usuarioId, categoria, libroId) => {
+export const agregarCategoria = async (nombreCategoria) => {
     return new Promise((resolve, reject) => {
         setTimeout(() => {
             try {
-                const result = backend.realizarPrestamo(usuarioId, categoria, libroId);
+                const result = backend.registrarCategoria(nombreCategoria);
+                resolve({ success: true, message: `Categoría "${nombreCategoria}" agregada exitosamente.`, categoria: result });
+            } catch (err) {
+                reject(err);
+            }
+        }, 150);
+    });
+};
+
+/**
+ * Realiza un préstamo vinculando Usuario y Libro mediante punteros en un AVL de Transacciones.
+ */
+export const prestarLibro = async (usuarioId, categoria, libroId, fechaLimite = null) => {
+    return new Promise((resolve, reject) => {
+        setTimeout(() => {
+            try {
+                const result = backend.realizarPrestamo(usuarioId, categoria, libroId, fechaLimite);
                 resolve(result);
             } catch (err) {
                 reject(err);

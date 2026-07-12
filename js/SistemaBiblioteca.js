@@ -9,6 +9,10 @@ export class SistemaBiblioteca {
         this.prestamoIdCounter = 1;
     }
 
+    registrarCategoria(nombreCategoria) {
+        return this.categoriasBST.registrarCategoria(nombreCategoria);
+    }
+
     // Registrar Categoría y Registrar Libro
     registrarLibro(nombreCategoria, libroData) {
         // Buscar la categoría en el BST. Si no existe, crear el nodo en el BST.
@@ -58,7 +62,7 @@ export class SistemaBiblioteca {
     }
 
     // Realizar Préstamo (Unión Lógica)
-    realizarPrestamo(usuarioId, nombreCategoria, libroId) {
+    realizarPrestamo(usuarioId, nombreCategoria, libroId, fechaLimiteInput = null) {
         // Buscar al Usuario en el AVL de Usuarios (O(log n))
         const nodoUsuario = this.usuariosAVL.buscar(usuarioId);
         if (!nodoUsuario) {
@@ -87,9 +91,18 @@ export class SistemaBiblioteca {
         const transaccionId = `TRX-${this.prestamoIdCounter++}`;
         const fechaPrestamo = new Date().toISOString();
         
-        // Metadatos: Fecha de préstamo y fecha límite de devolución (ej. 14 días)
-        const limite = new Date();
-        limite.setDate(limite.getDate() + 14);
+        const limite = fechaLimiteInput
+            ? this.parsearFechaInput(fechaLimiteInput)
+            : new Date();
+
+        if (!fechaLimiteInput) {
+            limite.setDate(limite.getDate() + 14);
+        }
+
+        if (limite < this.inicioDia(new Date())) {
+            throw new Error('La fecha límite no puede ser anterior a hoy.');
+        }
+
         const fechaLimite = limite.toISOString();
 
         const transaccionData = {
@@ -112,6 +125,27 @@ export class SistemaBiblioteca {
         }
 
         return { success: true, transaccionId: transaccionId, transaccion: transaccionData };
+    }
+
+    parsearFechaInput(fechaLimiteInput) {
+        if (typeof fechaLimiteInput !== 'string' || !fechaLimiteInput) {
+            throw new Error('La fecha límite es obligatoria.');
+        }
+
+        const [year, month, day] = fechaLimiteInput.split('-').map(Number);
+        const fecha = new Date(year, month - 1, day);
+
+        if (Number.isNaN(fecha.getTime())) {
+            throw new Error('La fecha límite no es válida.');
+        }
+
+        return fecha;
+    }
+
+    inicioDia(fecha) {
+        const copia = new Date(fecha);
+        copia.setHours(0, 0, 0, 0);
+        return copia;
     }
 
     // Devolución de Libro
@@ -147,14 +181,6 @@ export class SistemaBiblioteca {
 
     obtenerTodosLosUsuarios() {
         return this.usuariosAVL.inorder();
-    }
-    
-    // Para renderizar el diagrama interactivo del bonus
-    obtenerEstructuraArboles() {
-        return {
-            categoriasBST: this.categoriasBST.raiz,
-            usuariosAVL: this.usuariosAVL.raiz
-        };
     }
     
     // --- NUEVOS MÉTODOS UX (Fase 2) ---

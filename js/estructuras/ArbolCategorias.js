@@ -5,38 +5,6 @@ export class ArbolCategorias {
         this.raiz = null;
     }
 
-    insertarCategoria(nombreCategoria) {
-        const nuevoNodo = new NodoBST(nombreCategoria);
-
-        if (this.raiz === null) {
-            this.raiz = nuevoNodo;
-            return nuevoNodo;
-        }
-
-        let actual = this.raiz;
-        while (true) {
-            // Comparación alfabética ignorando mayúsculas/minúsculas
-            const comp = nombreCategoria.localeCompare(actual.nombreCategoria, undefined, { sensitivity: 'base' });
-            
-            if (comp < 0) {
-                if (actual.izq === null) {
-                    actual.izq = nuevoNodo;
-                    return nuevoNodo;
-                }
-                actual = actual.izq;
-            } else if (comp > 0) {
-                if (actual.der === null) {
-                    actual.der = nuevoNodo;
-                    return nuevoNodo;
-                }
-                actual = actual.der;
-            } else {
-                // Categoría ya existe, retornamos el nodo existente
-                return actual;
-            }
-        }
-    }
-
     buscarCategoria(nombreCategoria) {
         let actual = this.raiz;
         while (actual !== null) {
@@ -50,6 +18,54 @@ export class ArbolCategorias {
             }
         }
         return null;
+    }
+
+    insertarCategoria(nombreCategoria) {
+        const categoriaNormalizada = nombreCategoria.trim();
+        const categoriaExistente = this.buscarCategoria(categoriaNormalizada);
+        if (categoriaExistente) {
+            return categoriaExistente;
+        }
+
+        const nuevoNodo = new NodoBST(categoriaNormalizada);
+
+        if (this.raiz === null) {
+            this.raiz = nuevoNodo;
+            return nuevoNodo;
+        }
+
+        let actual = this.raiz;
+        while (true) {
+            const comp = categoriaNormalizada.localeCompare(actual.nombreCategoria, undefined, { sensitivity: 'base' });
+            
+            if (comp < 0) {
+                if (actual.izq === null) {
+                    actual.izq = nuevoNodo;
+                    return nuevoNodo;
+                }
+                actual = actual.izq;
+            } else if (comp > 0) {
+                if (actual.der === null) {
+                    actual.der = nuevoNodo;
+                    return nuevoNodo;
+                }
+                actual = actual.der;
+            }
+        }
+    }
+
+    registrarCategoria(nombreCategoria) {
+        const categoriaNormalizada = nombreCategoria.trim();
+        if (!categoriaNormalizada) {
+            throw new Error('El nombre de la categoría es obligatorio.');
+        }
+
+        const categoriaExistente = this.buscarCategoria(categoriaNormalizada);
+        if (categoriaExistente) {
+            throw new Error(`La categoría "${categoriaNormalizada}" ya existe.`);
+        }
+
+        return this.insertarCategoria(categoriaNormalizada);
     }
 
     // Obtener todas las categorías y sus libros (Recorrido Inorder para orden alfabético)

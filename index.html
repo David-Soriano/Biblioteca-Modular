@@ -46,12 +46,12 @@
             <button id="navLoansBtn" onclick="window.app.switchView('loans')" class="px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all flex items-center gap-2">
                 <i class="fas fa-hand-holding-heart"></i> Préstamos Activos
             </button>
-            <button id="navDiagramBtn" onclick="window.app.switchView('diagram')" class="px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all flex items-center gap-2">
-                <i class="fas fa-project-diagram"></i> Diagrama
-            </button>
         </div>
         
         <div class="flex items-center gap-3 w-full lg:w-auto justify-end">
+            <button onclick="window.app.openAddCategoryModal()" class="whitespace-nowrap bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-4 py-2 rounded-xl text-sm font-semibold shadow-sm transition-transform transform hover:-translate-y-0.5 flex items-center gap-2">
+                <i class="fas fa-folder-plus"></i> Añadir Categoría
+            </button>
             <button onclick="window.app.openAddModal()" class="whitespace-nowrap bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-md shadow-indigo-200 transition-transform transform hover:-translate-y-0.5 flex items-center gap-2">
                 <i class="fas fa-plus"></i> Añadir Libro
             </button>
@@ -116,6 +116,7 @@
                                 <th class="px-6 py-4">Transacción</th>
                                 <th class="px-6 py-4">Libro</th>
                                 <th class="px-6 py-4">Usuario</th>
+                                <th class="px-6 py-4">Fecha Préstamo</th>
                                 <th class="px-6 py-4">Fecha Límite</th>
                                 <th class="px-6 py-4 text-center">Acción</th>
                             </tr>
@@ -128,25 +129,34 @@
             </div>
         </div>
 
-        <!-- Vista: Diagrama de Estructuras -->
-        <div id="diagramView" class="hidden space-y-6 pb-20">
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col gap-2">
-                <h2 class="text-2xl font-bold text-slate-800 mb-1">Diagrama de Estructuras (En tiempo real)</h2>
-                <p class="text-slate-500 text-sm mb-4">Representación visual académica del Árbol Binario de Búsqueda (Categorías) y el Árbol AVL (Usuarios).</p>
-                <div class="flex gap-2 mb-4">
-                    <button onclick="window.app.renderDiagram('categorias')" class="px-4 py-2 bg-indigo-50 text-indigo-700 rounded-lg text-sm font-semibold hover:bg-indigo-100 transition-colors">Ver BST Categorías</button>
-                    <button onclick="window.app.renderDiagram('usuarios')" class="px-4 py-2 bg-slate-50 text-slate-700 rounded-lg text-sm font-semibold hover:bg-slate-100 transition-colors">Ver AVL Usuarios</button>
-                </div>
-                
-                <div id="diagramContainer" class="w-full overflow-auto bg-slate-50 border border-slate-200 rounded-xl p-8 min-h-[400px] flex justify-center tree-diagram">
-                    <!-- Diagrama inyectado por JS -->
-                </div>
-            </div>
-        </div>
-
     </main>
 
     <!-- Modals -->
+
+    <!-- Modal: Agregar Categoría -->
+    <div id="addCategoryModal" class="fixed inset-0 z-50 flex items-center justify-center hidden">
+        <div class="modal-overlay absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="window.app.closeModal('addCategoryModal')"></div>
+        <div class="modal-content relative bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 transform scale-95 opacity-0">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fas fa-folder-plus text-indigo-500"></i> Nueva Categoría
+                </h3>
+                <button onclick="window.app.closeModal('addCategoryModal')" class="text-slate-400 hover:text-slate-600 bg-slate-100 w-8 h-8 rounded-full flex items-center justify-center"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="addCategoryForm">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nombre de la Categoría</label>
+                        <input type="text" id="addCategoryName" required placeholder="Ej: Biografía" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
+                    </div>
+                </div>
+                <div class="mt-8 flex justify-end gap-3">
+                    <button type="button" onclick="window.app.closeModal('addCategoryModal')" class="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-100 rounded-xl transition-colors">Cancelar</button>
+                    <button type="submit" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-medium shadow-md shadow-indigo-200 transition-colors">Guardar Categoría</button>
+                </div>
+            </form>
+        </div>
+    </div>
     
     <!-- Modal: Agregar Libro -->
     <div id="addModal" class="fixed inset-0 z-50 flex items-center justify-center hidden">
@@ -162,7 +172,9 @@
                 <div class="space-y-4">
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1.5">Categoría (BST)</label>
-                        <input type="text" id="addCategory" required placeholder="Ej: Ciencias, Novela..." class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
+                        <select id="addCategory" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all text-sm">
+                            <option value="">Cargando categorías...</option>
+                        </select>
                     </div>
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1.5">ID / ISBN (Clave AVL)</label>
@@ -242,6 +254,11 @@
 
             <form id="borrowForm">
                 <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Fecha Límite de Préstamo</label>
+                        <input type="date" id="borrowDueDate" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none transition-all text-sm">
+                        <p id="borrowDueHint" class="mt-2 text-xs text-slate-500">Por defecto: 14 días desde hoy</p>
+                    </div>
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1.5">Seleccionar Usuario Destinatario (O(log n))</label>
                         <select id="borrowUserSelect" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none transition-all text-sm">
