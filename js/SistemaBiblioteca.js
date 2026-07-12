@@ -47,10 +47,19 @@ export class SistemaBiblioteca {
     // Registrar Usuario
     registrarUsuario(usuarioData) {
         const usuarioId = usuarioData.id;
+        const numeroDocumento = usuarioData.numeroDocumento?.trim();
 
-        // Buscar si ya existe
+        // Buscar si ya existe por ID o por número de documento
         if (this.usuariosAVL.buscar(usuarioId)) {
             throw new Error(`Usuario con ID ${usuarioId} ya registrado.`);
+        }
+
+        const usuarioDuplicado = this.usuariosAVL.inorder().some(usuario =>
+            usuario.numeroDocumento?.trim().toLowerCase() === numeroDocumento?.toLowerCase()
+        );
+
+        if (usuarioDuplicado) {
+            throw new Error(`Ya existe un usuario con el número de documento ${numeroDocumento}.`);
         }
 
         // Insertar el nodo en el AVL de Usuarios
